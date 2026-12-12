@@ -30,6 +30,7 @@ import math
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -103,13 +104,18 @@ class OddsApi:
         params["apiKey"] = self.key
         url = f"{ODDS_API}{path}?{urllib.parse.urlencode(params)}"
         req = urllib.request.Request(url, headers={"User-Agent": "matchday-tips/1.0"})
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                self.remaining = resp.headers.get("x-requests-remaining", self.remaining)
-                return json.loads(resp.read().decode())
-        except urllib.error.HTTPError as e:
-            body = e.read().decode(errors="replace")[:300]
-            raise RuntimeError(f"Odds API {path} -> HTTP {e.code}: {body}") from None
+        for attempt in range(5):
+            time.sleep(1.2)  # the free plan rejects rapid-fire requests
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    self.remaining = resp.headers.get("x-requests-remaining", self.remaining)
+                    return json.loads(resp.read().decode())
+            except urllib.error.HTTPError as e:
+                body = e.read().decode(errors="replace")[:300]
+                if e.code == 429 and attempt < 4:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                raise RuntimeError(f"Odds API {path} -> HTTP {e.code}: {body}") from None
 
 
 def iso(dt: datetime) -> str:
@@ -131,10 +137,14 @@ def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: da
     events = []
     window = {"commenceTimeFrom": iso(start), "commenceTimeTo": iso(end)}
     for lg in leagues:
-        if not api.get(f"/sports/{lg['key']}/events", **window):  # free: skip empty leagues
+        try:
+            if not api.get(f"/sports/{lg['key']}/events", **window):  # free: skip empty leagues
+                continue
+            odds = api.get(f"/sports/{lg['key']}/odds", regions="eu", markets="h2h,totals",
+                           oddsFormat="decimal", **window)
+        except RuntimeError as e:
+            print(f"Skipping {lg['title']}: {e}")
             continue
-        odds = api.get(f"/sports/{lg['key']}/odds", regions="eu", markets="h2h,totals",
-                       oddsFormat="decimal", **window)
         for ev in odds:
             ev["league"] = lg["title"]
             events.append(ev)
