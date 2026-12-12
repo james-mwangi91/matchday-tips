@@ -52,4 +52,7 @@ class ScreenshotTest {
 
     @Config(qualifiers = "w400dp-h2400dp-xxhdpi")
     @Test fun tipsSafeFullPage() = shot("6_tips_safe_full_page")
+
+    @Config(qualifiers = "w400dp-h2400dp-xxhdpi")
+    @Test fun watchFullPage() = shot("7_watch_full_page", tab = 1)
 }
