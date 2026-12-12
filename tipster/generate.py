@@ -15,7 +15,10 @@ Runs once a day (GitHub Actions, see .github/workflows/daily-tips.yml):
 
 Environment:
   ODDS_API_KEY       required  - https://the-odds-api.com
-  ANTHROPIC_API_KEY  optional  - without it, picks use bookmaker probabilities only
+  CLAUDE_CODE_OAUTH_TOKEN  optional - Claude subscription token from `claude setup-token`;
+                     the review then runs through the Claude Code CLI
+  ANTHROPIC_API_KEY  optional  - Claude API key (used instead of the token when set)
+                     With neither, picks use bookmaker probabilities only.
   TIPS_TIMEZONE      optional  - default Africa/Nairobi
   TIPS_LEAGUES       optional  - "top" (default) or "all" or comma list of sport keys
 """
@@ -25,6 +28,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -257,13 +261,7 @@ anything you would not back. At most two candidates per fixture. Aim for
 about 15-30 picks in total when the day has enough fixtures."""
 
 
-def claude_review(candidates: list[dict], today_label: str) -> dict[str, dict]:
-    """Returns {candidate_id: {"ai_prob": float, "reason": str}}; empty if unavailable."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        print("ANTHROPIC_API_KEY not set: using bookmaker probabilities only.")
-        return {}
-    import anthropic
-
+def candidates_prompt(candidates: list[dict], today_label: str) -> str:
     by_event: dict[str, list[dict]] = {}
     for c in candidates:
         by_event.setdefault(c["event_id"], []).append(c)
@@ -273,10 +271,79 @@ def claude_review(candidates: list[dict], today_label: str) -> dict[str, dict]:
         lines.append(f"\n{e['league']}: {e['home']} vs {e['away']} (kick-off {e['kickoff']})")
         for c in evs:
             lines.append(f"  - id={c['id']} | {c['label']} | market {c['market_prob']*100:.0f}% | odds {c['odds']}")
+    return f"Today is {today_label}.\n\nFixtures and candidates:\n" + "\n".join(lines)
+
+
+def claude_review(candidates: list[dict], today_label: str) -> dict[str, dict]:
+    """Returns {candidate_id: {"ai_prob": float, "reason": str}}; empty if unavailable."""
+    prompt = candidates_prompt(candidates, today_label)
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        data = review_with_api(prompt)
+    elif os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        data = review_with_claude_code(prompt)
+    else:
+        print("No Claude credentials set: using bookmaker probabilities only.")
+        return {}
+    if not data:
+        return {}
+
+    valid = {c["id"] for c in candidates}
+    result = {}
+    for p in data.get("picks", []):
+        if p.get("id") in valid and isinstance(p.get("win_probability"), int):
+            result[p["id"]] = {"ai_prob": min(max(p["win_probability"], 1), 99) / 100,
+                               "reason": str(p.get("reason", "")).strip()}
+    print(f"Claude backed {len(result)} of {len(candidates)} candidates.")
+    return result
+
+
+def parse_json_text(text: str) -> dict:
+    return json.loads(text[text.find("{"): text.rfind("}") + 1])
+
+
+def review_with_claude_code(prompt: str) -> dict | None:
+    """Runs the review through the Claude Code CLI, signed in with a Claude
+    subscription (CLAUDE_CODE_OAUTH_TOKEN). Uses the plan's usage limits."""
+    cmd = [
+        "claude", "-p",
+        "--model", os.environ.get("TIPS_CLAUDE_MODEL", "opus"),
+        "--output-format", "json",
+        "--json-schema", json.dumps(REVIEW_SCHEMA),
+        "--system-prompt", SYSTEM_PROMPT,
+        "--allowedTools", "WebSearch",
+        "--disallowedTools", "Bash", "Edit", "Write", "NotebookEdit",
+    ]
+    try:
+        run = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=1500)
+    except FileNotFoundError:
+        print("Claude Code CLI not installed: using bookmaker probabilities only.")
+        return None
+    except subprocess.TimeoutExpired:
+        print("Claude Code timed out: using bookmaker probabilities only.")
+        return None
+    try:
+        out = json.loads(run.stdout)
+    except json.JSONDecodeError:
+        print(f"Claude Code failed (exit {run.returncode}): {(run.stderr or run.stdout)[-500:]}")
+        return None
+    if out.get("is_error") or run.returncode != 0:
+        print(f"Claude Code reported an error: {str(out.get('result'))[:500]}")
+        return None
+    if isinstance(out.get("structured_output"), dict):
+        return out["structured_output"]
+    try:
+        return parse_json_text(str(out.get("result", "")))
+    except (json.JSONDecodeError, ValueError) as e:
+        print(f"Could not read Claude's answer ({e}); using bookmaker probabilities only.")
+        return None
+
+
+def review_with_api(prompt: str) -> dict | None:
+    """Runs the review on the Claude API (ANTHROPIC_API_KEY)."""
+    import anthropic
 
     client = anthropic.Anthropic()
-    messages = [{"role": "user", "content": f"Today is {today_label}.\n\nFixtures and candidates:\n"
-                 + "\n".join(lines)}]
+    messages = [{"role": "user", "content": prompt}]
     try:
         for _ in range(4):  # resume if a long web-search turn pauses
             with client.beta.messages.stream(
@@ -296,24 +363,14 @@ def claude_review(candidates: list[dict], today_label: str) -> dict[str, dict]:
             break
         if msg.stop_reason == "refusal":
             print("Claude declined the request; using bookmaker probabilities only.")
-            return {}
-        text = "".join(b.text for b in msg.content if b.type == "text").strip()
-        data = json.loads(text[text.find("{"): text.rfind("}") + 1])
+            return None
+        return parse_json_text("".join(b.text for b in msg.content if b.type == "text"))
     except anthropic.APIError as e:
         print(f"Claude API error ({type(e).__name__}): {e}; using bookmaker probabilities only.")
-        return {}
+        return None
     except (json.JSONDecodeError, ValueError) as e:
         print(f"Could not read Claude's answer ({e}); using bookmaker probabilities only.")
-        return {}
-
-    valid = {c["id"] for c in candidates}
-    result = {}
-    for p in data.get("picks", []):
-        if p.get("id") in valid and isinstance(p.get("win_probability"), int):
-            result[p["id"]] = {"ai_prob": min(max(p["win_probability"], 1), 99) / 100,
-                               "reason": str(p.get("reason", "")).strip()}
-    print(f"Claude backed {len(result)} of {len(candidates)} candidates.")
-    return result
+        return None
 
 
 # --------------------------------------------------------------------------- #

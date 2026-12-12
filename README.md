@@ -36,9 +36,15 @@ damped by the market and vice versa.
 1. **Odds API key**: sign up at the-odds-api.com. The free plan (500 credits a month) covers
    the default list of top leagues; for every league in the world, set `TIPS_LEAGUES=all`
    and take the $30 plan.
-2. **Claude API key**: platform.claude.com → API keys.
-3. In GitHub → repo **Settings → Secrets and variables → Actions**, add the secrets
-   `ODDS_API_KEY` and `ANTHROPIC_API_KEY`.
+2. **Claude**, pick one:
+   - **Your Claude subscription (Pro/Max)**: install Claude Code on your computer, run
+     `claude setup-token` in a terminal and copy the token it prints. Runs use your plan's
+     usage limits. Subscriptions are for personal use, so switch to an API key before
+     the app goes public.
+   - **Claude API key**: platform.claude.com → Billing (add credit) → API Keys → Create Key.
+3. In GitHub → repo **Settings → Secrets and variables → Actions**, add the secret
+   `ODDS_API_KEY`, plus either `CLAUDE_CODE_OAUTH_TOKEN` (subscription) or
+   `ANTHROPIC_API_KEY` (API key; used when both are set).
    Optional variables: `TIPS_TIMEZONE` (default `Africa/Nairobi`), `TIPS_LEAGUES`
    (`top`, `all`, or a comma list of Odds API sport keys).
 4. Run **Actions → Matchday Tips - daily AI tips → Run workflow** once to publish today's tips.
