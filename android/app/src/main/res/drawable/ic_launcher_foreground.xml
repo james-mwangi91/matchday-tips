@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Football with a tick: 108dp adaptive-icon canvas, artwork inside the 66dp safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M54,27a27,27 0,1 0,0.01 0z" />
+    <path android:fillColor="#FF0B1410"
+        android:pathData="M54,40l9.5,6.9l-3.6,11.1h-11.8l-3.6,-11.1z" />
+    <path android:strokeColor="#FF0B1410" android:strokeWidth="2.2"
+        android:pathData="M54,40v-12M63.5,46.9l11,-4M59.9,58l6.8,9.5M48.1,58l-6.8,9.5M44.5,46.9l-11,-4" />
+    <path android:strokeColor="#FF19C37D" android:strokeWidth="6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M62,72l7,7l14,-16" />
+</vector>

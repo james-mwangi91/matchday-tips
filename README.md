@@ -1,0 +1,97 @@
+# Matchday Tips (Android)
+
+An Android app that shows AI-picked football tips for the day, in three slips:
+
+| Tab | Games | Total odds |
+|---|---|---|
+| **Safe** | 3–5 | 3–5 |
+| **2 Odds** | 1–2 | about 2 |
+| **Multi** | 5–7 | 10–20 |
+
+The app also has a **Results** tab with a 30-day track record, a **Top Game** card with a
+"Watch live" link you control, and an **ad banner** you can switch on later.
+
+## How it works
+
+```
+GitHub Actions (every morning 06:17 Nairobi)
+  └─ tipster/generate.py
+       1. settles yesterday's slips against final scores
+       2. pulls today's fixtures + bookmaker odds (The Odds API)
+       3. Claude reviews the candidates, searching the web for injuries,
+          rotation and form, and gives its own win probability per pick
+       4. builds each slip to have the highest combined win chance that
+          still fits its odds target
+       5. commits data/tips.json  ──►  the app downloads it
+```
+
+The app holds no API keys. It just reads `data/tips.json` and `data/config.json`.
+
+Win probability per pick = average of the bookmakers' probability (margin removed) and
+Claude's estimate. Claude only gets to *veto* or *back* picks, so its mistakes are
+damped by the market and vice versa.
+
+## Setup (one time)
+
+1. **Odds API key**: sign up at the-odds-api.com. The free plan (500 credits a month) covers
+   the default list of top leagues; for every league in the world, set `TIPS_LEAGUES=all`
+   and take the $30 plan.
+2. **Claude API key**: platform.claude.com → API keys.
+3. In GitHub → repo **Settings → Secrets and variables → Actions**, add the secrets
+   `ODDS_API_KEY` and `ANTHROPIC_API_KEY`.
+   Optional variables: `TIPS_TIMEZONE` (default `Africa/Nairobi`), `TIPS_LEAGUES`
+   (`top`, `all`, or a comma list of Odds API sport keys).
+4. Run **Actions → Matchday Tips - daily AI tips → Run workflow** once to publish today's tips.
+   After that it runs every morning on its own (scheduled runs only fire from the default branch).
+
+## Get the APK
+
+Every push that changes `android/` builds the app: **Actions → Matchday Tips - build Android app →**
+latest run → **Artifacts → matchday-tips-apk**. Unzip it and install `app-debug.apk` on your
+phone (allow "install unknown apps").
+
+For the Play Store you need a signed release build. Create a keystore once
+(Android Studio → Build → Generate Signed Bundle), then add these repo secrets:
+`KEYSTORE_BASE64` (output of `base64 -w0 release.jks`), `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
+`KEY_PASSWORD`. The workflow then also produces a signed `.aab` for Play Console.
+
+To open the project in Android Studio: **File → Open → `android`**.
+
+## Day-to-day controls: `data/config.json`
+
+Edit this file on GitHub (pencil icon) and the app picks it up on next refresh, no new release needed.
+
+```json
+{
+  "notice": "Optional message shown at the top of the app",
+  "live": {
+    "enabled": true,
+    "title": "Arsenal vs Chelsea",
+    "competition": "Premier League",
+    "kickoff": "2026-12-13T17:30:00Z",
+    "url": "https://…",
+    "buttonText": "Watch live"
+  },
+  "ads": { "enabled": false, "bannerUnitId": "ca-app-pub-…/…" }
+}
+```
+
+- **Live game**: set `enabled: true` and paste the link for a UCL or Premier League game. Use
+  only licensed streams (e.g. the broadcaster's own page): Google Play removes apps that link
+  to pirated streams.
+- **Ads**: once you have downloads, create an AdMob account, add the app, then:
+  put your **AdMob app id** in `android/gradle.properties` (`admobAppId`) and release a new build,
+  and put your **banner unit id** in `config.json` with `enabled: true`. Until then keep
+  Google's test ids, which are already filled in.
+
+## Where the data is served from
+
+`android/gradle.properties` → `tipsDataUrl`. It points at this repo's `data/`
+folder on GitHub. If you move the project to another repo or branch,
+change that URL and rebuild.
+
+## Honest expectations
+
+No model can make accumulators win most of the time. Each extra game multiplies the risk:
+four 80% picks together win only about 41% of the time. The app shows a **win chance** for each
+slip and keeps a public **track record** so you and your users can judge it on results.

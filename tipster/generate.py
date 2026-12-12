@@ -1,0 +1,525 @@
+"""Daily football tips generator for the Matchday Tips Android app.
+
+Runs once a day (GitHub Actions, see .github/workflows/daily-tips.yml):
+
+  1. Settles yesterday's slips against final scores and updates the track record.
+  2. Pulls today's fixtures and bookmaker odds from The Odds API.
+  3. Asks Claude (with web search for team news and form) to review the
+     candidate selections and estimate how likely each one is to win.
+  4. Builds three slips with the highest combined win chance that fit the
+     odds targets:
+        safe   - 3-5 games, total odds 3-5
+        double - 1-2 games, total odds about 2
+        multi  - 5-7 games, total odds 10-20
+  5. Writes data/tips.json (read by the app) and data/history.json.
+
+Environment:
+  ODDS_API_KEY       required  - https://the-odds-api.com
+  ANTHROPIC_API_KEY  optional  - without it, picks use bookmaker probabilities only
+  TIPS_TIMEZONE      optional  - default Africa/Nairobi
+  TIPS_LEAGUES       optional  - "top" (default) or "all" or comma list of sport keys
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from itertools import combinations
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+TIPS_FILE = DATA / "tips.json"
+HISTORY_FILE = DATA / "history.json"
+
+ODDS_API = "https://api.the-odds-api.com/v4"
+MODEL = "claude-opus-5-5"
+
+# Leagues used when TIPS_LEAGUES=top. Kept short so the free Odds API plan
+# (500 credits a month) lasts: only leagues with games today are charged.
+TOP_LEAGUES = [
+    "soccer_epl",
+    "soccer_uefa_champs_league",
+    "soccer_spain_la_liga",
+    "soccer_italy_serie_a",
+    "soccer_germany_bundesliga",
+    "soccer_france_ligue_one",
+    "soccer_uefa_europa_league",
+    "soccer_uefa_europa_conference_league",
+    "soccer_netherlands_eredivisie",
+    "soccer_portugal_primeira_liga",
+    "soccer_efl_champ",
+    "soccer_spl",
+    "soccer_turkey_super_league",
+    "soccer_belgium_first_div",
+]
+
+SLIP_SPECS = [
+    {
+        "id": "safe",
+        "title": "Safe Picks",
+        "subtitle": "3-5 games · total odds 3-5",
+        "min_legs": 3, "max_legs": 5, "min_odds": 3.0, "max_odds": 5.0,
+        "leg_min_odds": 1.15, "leg_max_odds": 1.75, "pool": 18,
+    },
+    {
+        "id": "double",
+        "title": "2 Odds",
+        "subtitle": "1-2 games · total odds about 2",
+        "min_legs": 1, "max_legs": 2, "min_odds": 1.85, "max_odds": 2.35,
+        "leg_min_odds": 1.25, "leg_max_odds": 2.35, "pool": 30,
+    },
+    {
+        "id": "multi",
+        "title": "Multibet",
+        "subtitle": "5-7 games · total odds 10-20",
+        "min_legs": 5, "max_legs": 7, "min_odds": 10.0, "max_odds": 20.0,
+        "leg_min_odds": 1.25, "leg_max_odds": 2.6, "pool": 22,
+    },
+]
+
+
+# --------------------------------------------------------------------------- #
+# Odds API
+# --------------------------------------------------------------------------- #
+
+class OddsApi:
+    def __init__(self, key: str):
+        self.key = key
+        self.remaining = None
+
+    def get(self, path: str, **params):
+        params["apiKey"] = self.key
+        url = f"{ODDS_API}{path}?{urllib.parse.urlencode(params)}"
+        req = urllib.request.Request(url, headers={"User-Agent": "matchday-tips/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                self.remaining = resp.headers.get("x-requests-remaining", self.remaining)
+                return json.loads(resp.read().decode())
+        except urllib.error.HTTPError as e:
+            body = e.read().decode(errors="replace")[:300]
+            raise RuntimeError(f"Odds API {path} -> HTTP {e.code}: {body}") from None
+
+
+def iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def pick_leagues(api: OddsApi, setting: str) -> list[dict]:
+    sports = api.get("/sports")  # free
+    soccer = [s for s in sports if s["key"].startswith("soccer_") and s.get("active")
+              and not s.get("has_outrights")]
+    if setting == "all":
+        return soccer
+    wanted = TOP_LEAGUES if setting == "top" else [k.strip() for k in setting.split(",") if k.strip()]
+    order = {k: i for i, k in enumerate(wanted)}
+    return sorted([s for s in soccer if s["key"] in order], key=lambda s: order[s["key"]])
+
+
+def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: datetime) -> list[dict]:
+    events = []
+    window = {"commenceTimeFrom": iso(start), "commenceTimeTo": iso(end)}
+    for lg in leagues:
+        if not api.get(f"/sports/{lg['key']}/events", **window):  # free: skip empty leagues
+            continue
+        odds = api.get(f"/sports/{lg['key']}/odds", regions="eu,uk", markets="h2h,totals",
+                       oddsFormat="decimal", **window)
+        for ev in odds:
+            ev["league"] = lg["title"]
+            events.append(ev)
+    return events
+
+
+# --------------------------------------------------------------------------- #
+# Candidates: every reasonable selection with a market (bookmaker) probability
+# --------------------------------------------------------------------------- #
+
+def build_candidates(events: list[dict]) -> list[dict]:
+    out = []
+    for ev in events:
+        home, away = ev["home_team"], ev["away_team"]
+        h2h_probs = {"home": [], "draw": [], "away": []}
+        h2h_prices = {"home": [], "draw": [], "away": []}
+        totals = {}  # point -> {"over": ([p], [price]), "under": ...}
+
+        for bm in ev.get("bookmakers", []):
+            for m in bm.get("markets", []):
+                outs = m.get("outcomes", [])
+                if m["key"] == "h2h" and len(outs) == 3:
+                    inv = sum(1 / o["price"] for o in outs)
+                    for o in outs:
+                        side = "home" if o["name"] == home else "away" if o["name"] == away else "draw"
+                        h2h_probs[side].append((1 / o["price"]) / inv)
+                        h2h_prices[side].append(o["price"])
+                elif m["key"] == "totals" and len(outs) == 2:
+                    point = outs[0].get("point")
+                    if point is None or any(o.get("point") != point for o in outs):
+                        continue
+                    inv = sum(1 / o["price"] for o in outs)
+                    slot = totals.setdefault(point, {"over": ([], []), "under": ([], [])})
+                    for o in outs:
+                        side = o["name"].lower()
+                        if side in slot:
+                            slot[side][0].append((1 / o["price"]) / inv)
+                            slot[side][1].append(o["price"])
+
+        base = {
+            "event_id": ev["id"], "sport_key": ev["sport_key"], "league": ev["league"],
+            "home": home, "away": away, "kickoff": ev["commence_time"],
+        }
+
+        def add(market, pick, label, probs, prices, approx=False, point=None):
+            if len(probs) < 2:
+                return
+            p = sum(probs) / len(probs)
+            price = sum(prices) / len(prices)
+            out.append({**base, "id": f"{ev['id']}|{market}|{pick}", "market": market, "pick": pick,
+                        "label": label, "market_prob": round(p, 4), "odds": round(price, 2),
+                        "approx_odds": approx, "point": point, "books": len(probs)})
+
+        names = {"home": home, "draw": "Draw", "away": away}
+        for side in ("home", "draw", "away"):
+            add("h2h", side, f"{names[side]} to win" if side != "draw" else "Draw",
+                h2h_probs[side], h2h_prices[side])
+
+        # Double chance priced from the 1X2 market (bookmakers' own DC prices are
+        # not on the free plan). A 5% margin is added so the odds stay realistic.
+        if all(len(h2h_probs[s]) >= 2 for s in h2h_probs):
+            avg = {s: sum(v) / len(v) for s, v in h2h_probs.items()}
+            for pick, a, b, label in (("1X", "home", "draw", f"{home} or Draw"),
+                                      ("X2", "draw", "away", f"{away} or Draw"),
+                                      ("12", "home", "away", f"{home} or {away}")):
+                p = avg[a] + avg[b]
+                price = round(1 / (p * 1.05), 2)
+                out.append({**base, "id": f"{ev['id']}|dc|{pick}", "market": "double_chance",
+                            "pick": pick, "label": label, "market_prob": round(p, 4),
+                            "odds": price, "approx_odds": True, "point": None,
+                            "books": len(h2h_probs["home"])})
+
+        for point, sides in totals.items():
+            for side in ("over", "under"):
+                add("totals", side, f"{side.title()} {point:g} goals", sides[side][0], sides[side][1],
+                    point=point)
+
+    # Keep selections that can sit on a slip: not too short, not long shots.
+    return [c for c in out if 1.15 <= c["odds"] <= 2.6 and c["market_prob"] >= 0.36]
+
+
+# --------------------------------------------------------------------------- #
+# Claude review
+# --------------------------------------------------------------------------- #
+
+REVIEW_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "picks": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string"},
+                    "win_probability": {"type": "integer"},
+                    "reason": {"type": "string"},
+                },
+                "required": ["id", "win_probability", "reason"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["picks"],
+    "additionalProperties": False,
+}
+
+SYSTEM_PROMPT = """You are a careful football analyst choosing selections for daily betting slips.
+The people reading your picks want them to win as often as possible, so you prefer
+selections you are confident in over ones that merely pay well.
+
+You get today's fixtures with candidate selections. Each candidate has an id, the
+bookmaker consensus probability (margin removed) and average decimal odds.
+
+Use web search to check the facts that move a result: injuries and suspensions of
+key players, rotation (cup or European games either side), recent form, and
+anything unusual such as a manager change or nothing to play for. Search the
+bigger games and any candidate you are unsure about; you do not need to search
+every fixture.
+
+Return the candidates you would back, each with your own win probability as a
+whole-number percentage (1-99) and a reason of one or two short sentences a
+fan would understand (name the key fact, no hype, no guarantees). Leave out
+anything you would not back. At most two candidates per fixture. Aim for
+about 15-30 picks in total when the day has enough fixtures."""
+
+
+def claude_review(candidates: list[dict], today_label: str) -> dict[str, dict]:
+    """Returns {candidate_id: {"ai_prob": float, "reason": str}}; empty if unavailable."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("ANTHROPIC_API_KEY not set: using bookmaker probabilities only.")
+        return {}
+    import anthropic
+
+    by_event: dict[str, list[dict]] = {}
+    for c in candidates:
+        by_event.setdefault(c["event_id"], []).append(c)
+    lines = []
+    for evs in list(by_event.values())[:70]:
+        e = evs[0]
+        lines.append(f"\n{e['league']}: {e['home']} vs {e['away']} (kick-off {e['kickoff']})")
+        for c in evs:
+            lines.append(f"  - id={c['id']} | {c['label']} | market {c['market_prob']*100:.0f}% | odds {c['odds']}")
+
+    client = anthropic.Anthropic()
+    messages = [{"role": "user", "content": f"Today is {today_label}.\n\nFixtures and candidates:\n"
+                 + "\n".join(lines)}]
+    try:
+        for _ in range(4):  # resume if a long web-search turn pauses
+            with client.beta.messages.stream(
+                model=MODEL,
+                max_tokens=32000,
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
+                system=SYSTEM_PROMPT,
+                output_config={"effort": "high", "format": {"type": "json_schema", "schema": REVIEW_SCHEMA}},
+                tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": 12}],
+                messages=messages,
+            ) as stream:
+                msg = stream.get_final_message()
+            if msg.stop_reason == "pause_turn":
+                messages.append({"role": "assistant", "content": msg.content})
+                continue
+            break
+        if msg.stop_reason == "refusal":
+            print("Claude declined the request; using bookmaker probabilities only.")
+            return {}
+        text = "".join(b.text for b in msg.content if b.type == "text").strip()
+        data = json.loads(text[text.find("{"): text.rfind("}") + 1])
+    except anthropic.APIError as e:
+        print(f"Claude API error ({type(e).__name__}): {e}; using bookmaker probabilities only.")
+        return {}
+    except (json.JSONDecodeError, ValueError) as e:
+        print(f"Could not read Claude's answer ({e}); using bookmaker probabilities only.")
+        return {}
+
+    valid = {c["id"] for c in candidates}
+    result = {}
+    for p in data.get("picks", []):
+        if p.get("id") in valid and isinstance(p.get("win_probability"), int):
+            result[p["id"]] = {"ai_prob": min(max(p["win_probability"], 1), 99) / 100,
+                               "reason": str(p.get("reason", "")).strip()}
+    print(f"Claude backed {len(result)} of {len(candidates)} candidates.")
+    return result
+
+
+# --------------------------------------------------------------------------- #
+# Slip building
+# --------------------------------------------------------------------------- #
+
+def score_candidates(candidates: list[dict], review: dict[str, dict]) -> list[dict]:
+    scored = []
+    for c in candidates:
+        r = review.get(c["id"])
+        if review and not r:
+            continue  # Claude reviewed the day and did not back this one
+        # Blend Claude's view with the market: guards against overconfidence on
+        # either side and keeps picks the bookmakers also rate.
+        p = (c["market_prob"] + r["ai_prob"]) / 2 if r else c["market_prob"]
+        reason = r["reason"] if r else f"Bookmakers rate this at about {c['market_prob']*100:.0f}%."
+        scored.append({**c, "prob": round(p, 4), "reason": reason, "ai_prob": r and r["ai_prob"]})
+    return scored
+
+
+def best_slip(pool: list[dict], spec: dict, exclude: set[str]) -> list[dict] | None:
+    cands = [c for c in pool if c["event_id"] not in exclude
+             and spec["leg_min_odds"] <= c["odds"] <= spec["leg_max_odds"]]
+    cands.sort(key=lambda c: c["prob"], reverse=True)
+    cands = cands[: spec["pool"]]
+    best, best_score = None, -math.inf
+    target = math.sqrt(spec["min_odds"] * spec["max_odds"])
+    for n in range(spec["min_legs"], spec["max_legs"] + 1):
+        for combo in combinations(cands, n):
+            if len({c["event_id"] for c in combo}) < n:
+                continue
+            total = math.prod(c["odds"] for c in combo)
+            if not spec["min_odds"] <= total <= spec["max_odds"]:
+                continue
+            win = sum(math.log(c["prob"]) for c in combo)
+            # Highest combined win chance; tiny nudge toward the middle of the odds range.
+            score = win - 0.02 * abs(math.log(total / target))
+            if score > best_score:
+                best, best_score = list(combo), score
+    return best
+
+
+def build_slips(pool: list[dict]) -> list[dict]:
+    used: set[str] = set()
+    slips = []
+    for spec in SLIP_SPECS:
+        legs = best_slip(pool, spec, used) or best_slip(pool, spec, set())
+        slip = {"id": spec["id"], "title": spec["title"], "subtitle": spec["subtitle"],
+                "legs": [], "totalOdds": None, "winChance": None, "status": "pending"}
+        if legs:
+            legs.sort(key=lambda c: c["kickoff"])
+            used |= {c["event_id"] for c in legs}
+            slip["totalOdds"] = round(math.prod(c["odds"] for c in legs), 2)
+            slip["winChance"] = round(math.prod(c["prob"] for c in legs) * 100)
+            slip["legs"] = [{
+                "eventId": c["event_id"], "sportKey": c["sport_key"], "league": c["league"],
+                "home": c["home"], "away": c["away"], "kickoff": c["kickoff"],
+                "market": c["market"], "pick": c["pick"], "point": c["point"],
+                "label": c["label"], "odds": c["odds"], "approxOdds": c["approx_odds"],
+                "confidence": round(c["prob"] * 100), "reason": c["reason"], "result": "pending",
+            } for c in legs]
+        slips.append(slip)
+    return slips
+
+
+# --------------------------------------------------------------------------- #
+# Settling past slips
+# --------------------------------------------------------------------------- #
+
+def grade_leg(leg: dict, game: dict) -> str:
+    scores = {s["name"]: int(s["score"]) for s in (game.get("scores") or [])}
+    if leg["home"] not in scores or leg["away"] not in scores:
+        return "void"
+    h, a = scores[leg["home"]], scores[leg["away"]]
+    m, p = leg["market"], leg["pick"]
+    if m == "h2h":
+        won = (p == "home" and h > a) or (p == "away" and a > h) or (p == "draw" and h == a)
+    elif m == "double_chance":
+        won = (p == "1X" and h >= a) or (p == "X2" and a >= h) or (p == "12" and h != a)
+    elif m == "totals":
+        goals, line = h + a, float(leg["point"])
+        if goals == line:
+            return "void"
+        won = goals > line if p == "over" else goals < line
+    else:
+        return "void"
+    return "won" if won else "lost"
+
+
+def slip_status(legs: list[dict]) -> str:
+    results = [l["result"] for l in legs]
+    if not results:
+        return "none"
+    if "lost" in results:
+        return "lost"
+    if "pending" in results:
+        return "pending"
+    if all(r == "void" for r in results):
+        return "void"
+    return "won"
+
+
+def settle(api: OddsApi | None, history: list[dict], now: datetime) -> None:
+    pending = [(day, slip, leg) for day in history for slip in day["slips"] for leg in slip["legs"]
+               if leg["result"] == "pending"
+               and datetime.fromisoformat(leg["kickoff"].replace("Z", "+00:00")) < now - timedelta(hours=2, minutes=30)]
+    if not pending:
+        return
+    games: dict[str, dict] = {}
+    if api:
+        for sport in sorted({leg["sportKey"] for _, _, leg in pending}):
+            try:
+                for g in api.get(f"/sports/{sport}/scores", daysFrom=3):
+                    games[g["id"]] = g
+            except RuntimeError as e:
+                print(f"Could not fetch scores for {sport}: {e}")
+    for _, _, leg in pending:
+        g = games.get(leg["eventId"])
+        kickoff = datetime.fromisoformat(leg["kickoff"].replace("Z", "+00:00"))
+        if g and g.get("completed"):
+            leg["result"] = grade_leg(leg, g)
+            if g.get("scores"):
+                sc = {s["name"]: s["score"] for s in g["scores"]}
+                leg["score"] = f"{sc.get(leg['home'], '?')}-{sc.get(leg['away'], '?')}"
+        elif now - kickoff > timedelta(days=3):
+            leg["result"] = "void"  # postponed or no longer reported
+    for day in history:
+        for slip in day["slips"]:
+            slip["status"] = slip_status(slip["legs"])
+
+
+def track_record(history: list[dict], days: int = 30) -> dict:
+    record = {"days": days, "slips": {}, "legsWon": 0, "legsLost": 0}
+    for day in history[-days:]:
+        for slip in day["slips"]:
+            r = record["slips"].setdefault(slip["id"], {"won": 0, "lost": 0})
+            if slip["status"] in ("won", "lost"):
+                r[slip["status"]] += 1
+            for leg in slip["legs"]:
+                if leg["result"] == "won":
+                    record["legsWon"] += 1
+                elif leg["result"] == "lost":
+                    record["legsLost"] += 1
+    return record
+
+
+# --------------------------------------------------------------------------- #
+# Main
+# --------------------------------------------------------------------------- #
+
+def load_json(path: Path, default):
+    try:
+        return json.loads(path.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def main() -> int:
+    tz = ZoneInfo(os.environ.get("TIPS_TIMEZONE", "Africa/Nairobi"))
+    now = datetime.now(timezone.utc)
+    local_today = now.astimezone(tz).date()
+    # Today's card: from now until 06:00 tomorrow local time (covers late
+    # kick-offs in the Americas).
+    end = datetime.combine(local_today + timedelta(days=1), datetime.min.time(), tz) + timedelta(hours=6)
+
+    key = os.environ.get("ODDS_API_KEY")
+    api = OddsApi(key) if key else None
+    history = load_json(HISTORY_FILE, [])
+
+    settle(api, history, now)
+
+    if not api:
+        print("ODDS_API_KEY is not set: cannot fetch fixtures.", file=sys.stderr)
+        return 1
+
+    leagues = pick_leagues(api, os.environ.get("TIPS_LEAGUES", "top"))
+    events = fetch_today_odds(api, leagues, now, end)
+    candidates = build_candidates(events)
+    print(f"{len(events)} fixtures, {len(candidates)} candidate selections.")
+
+    review = claude_review(candidates, local_today.strftime("%A %d %B %Y")) if candidates else {}
+    slips = build_slips(score_candidates(candidates, review))
+
+    date_key = local_today.isoformat()
+    history = [d for d in history if d["date"] != date_key]
+    history.append({"date": date_key, "slips": slips})
+    history = history[-60:]
+
+    tips = {
+        "date": date_key,
+        "timezone": str(tz),
+        "generatedAt": iso(now),
+        "aiReviewed": bool(review),
+        "fixturesScanned": len(events),
+        "slips": slips,
+        "record": track_record(history[:-1]),
+        "recent": list(reversed(history[-8:-1])),
+    }
+    DATA.mkdir(parents=True, exist_ok=True)
+    TIPS_FILE.write_text(json.dumps(tips, indent=2, ensure_ascii=False) + "\n")
+    HISTORY_FILE.write_text(json.dumps(history, indent=1, ensure_ascii=False) + "\n")
+    print(f"Wrote {TIPS_FILE.relative_to(ROOT)}; Odds API credits left: {api.remaining}")
+    for s in slips:
+        print(f"  {s['title']}: {len(s['legs'])} legs, odds {s['totalOdds']}, win chance {s['winChance']}%")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

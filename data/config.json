@@ -1,0 +1,15 @@
+{
+  "notice": "",
+  "live": {
+    "enabled": false,
+    "title": "Arsenal vs Chelsea",
+    "competition": "Premier League",
+    "kickoff": "2026-12-13T17:30:00Z",
+    "url": "https://example.com/your-licensed-stream",
+    "buttonText": "Watch live"
+  },
+  "ads": {
+    "enabled": false,
+    "bannerUnitId": "ca-app-pub-3940256099942544/6300978111"
+  }
+}
