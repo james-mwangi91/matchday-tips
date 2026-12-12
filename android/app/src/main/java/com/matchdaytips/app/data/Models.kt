@@ -38,12 +38,23 @@ data class Record(
 
 data class Day(val date: String, val slips: List<Slip>)
 
+data class TopGame(
+    val league: String,
+    val home: String,
+    val away: String,
+    val kickoff: String,
+    val homeOdds: Double?,
+    val drawOdds: Double?,
+    val awayOdds: Double?,
+)
+
 data class Tips(
     val date: String,
     val generatedAt: String,
     val aiReviewed: Boolean,
     val fixturesScanned: Int,
     val slips: List<Slip>,
+    val topGames: List<TopGame>,
     val record: Record?,
     val recent: List<Day>,
 )
@@ -61,13 +72,14 @@ data class AdsConfig(val enabled: Boolean, val bannerUnitId: String)
 
 data class AppConfig(
     val notice: String,
-    val live: LiveMatch?,
+    val live: List<LiveMatch>,
     val ads: AdsConfig,
 )
 
 // ---- Parsing (org.json keeps the app free of extra libraries) ----
 
 private fun JSONObject.str(name: String) = if (isNull(name)) "" else optString(name, "")
+private fun JSONObject.optOdds(name: String): Double? = if (isNull(name)) null else optDouble(name).takeIf { !it.isNaN() }
 
 private inline fun <T> JSONArray?.mapObjects(f: (JSONObject) -> T): List<T> =
     if (this == null) emptyList() else (0 until length()).map { f(getJSONObject(it)) }
@@ -116,6 +128,17 @@ fun parseTips(json: String): Tips {
         aiReviewed = o.optBoolean("aiReviewed", false),
         fixturesScanned = o.optInt("fixturesScanned", 0),
         slips = o.optJSONArray("slips").mapObjects(::parseSlip),
+        topGames = o.optJSONArray("topGames").mapObjects { g ->
+            TopGame(
+                league = g.str("league"),
+                home = g.str("home"),
+                away = g.str("away"),
+                kickoff = g.str("kickoff"),
+                homeOdds = g.optOdds("homeOdds"),
+                drawOdds = g.optOdds("drawOdds"),
+                awayOdds = g.optOdds("awayOdds"),
+            )
+        },
         record = rec,
         recent = o.optJSONArray("recent").mapObjects { d ->
             Day(d.str("date"), d.optJSONArray("slips").mapObjects(::parseSlip))
@@ -125,16 +148,23 @@ fun parseTips(json: String): Tips {
 
 fun parseConfig(json: String): AppConfig {
     val o = JSONObject(json)
-    val live = o.optJSONObject("live")?.let {
+    // "live" may be one match or a list of matches.
+    val liveJson = o.opt("live")
+    val liveList = when (liveJson) {
+        is JSONArray -> liveJson.mapObjects { it }
+        is JSONObject -> listOf(liveJson)
+        else -> emptyList()
+    }
+    val live = liveList.map {
         LiveMatch(
-            enabled = it.optBoolean("enabled", false),
+            enabled = it.optBoolean("enabled", true),
             title = it.str("title"),
             competition = it.str("competition"),
             kickoff = it.str("kickoff"),
             url = it.str("url"),
             buttonText = it.str("buttonText").ifBlank { "Watch live" },
         )
-    }
+    }.filter { it.enabled && it.url.isNotBlank() }
     val ads = o.optJSONObject("ads")
     return AppConfig(
         notice = o.str("notice"),
