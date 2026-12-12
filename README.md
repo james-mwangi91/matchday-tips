@@ -33,9 +33,10 @@ damped by the market and vice versa.
 
 ## Setup (one time)
 
-1. **Odds API key**: sign up at the-odds-api.com. The free plan (500 credits a month) covers
-   the default list of top leagues; for every league in the world, set `TIPS_LEAGUES=all`
-   and take the $30 plan.
+1. **Odds API key**: sign up at the-odds-api.com. A daily run costs about 2 credits per league
+   with games that day (roughly 10-25 credits), plus a few for checking results. The free plan
+   (500 credits a month) can run short in busy months; the $30 plan (20,000 credits) covers
+   the top leagues easily and also `TIPS_LEAGUES=all` for every league in the world.
 2. **Claude**, pick one:
    - **Your Claude subscription (Pro/Max)**: install Claude Code on your computer, run
      `claude setup-token` in a terminal and copy the token it prints. Runs use your plan's
