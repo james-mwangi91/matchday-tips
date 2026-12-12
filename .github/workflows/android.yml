@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write  # to publish screenshots to the ci-screenshots branch
 
 jobs:
   build:
@@ -67,3 +67,14 @@ jobs:
           name: screenshots
           path: android/app/build/screenshots/*.png
           if-no-files-found: error
+
+      - name: Publish screenshots to the ci-screenshots branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd app/build/screenshots
+          git init -q -b ci-screenshots
+          git config user.name "matchday-tips-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *.png
+          git commit -q -m "Screenshots for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screenshots
