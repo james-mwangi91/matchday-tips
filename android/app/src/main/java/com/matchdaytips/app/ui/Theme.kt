@@ -1,9 +1,11 @@
 package com.matchdaytips.app.ui
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -56,5 +58,8 @@ private val Type = Typography(
 
 @Composable
 fun MatchdayTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Colors, typography = Type, content = content)
+    MaterialTheme(colorScheme = Colors, typography = Type) {
+        // Light text by default everywhere (nothing else sets it outside a Surface).
+        CompositionLocalProvider(LocalContentColor provides TextHi, content = content)
+    }
 }
