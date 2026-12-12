@@ -71,21 +71,31 @@ Edit this file on GitHub (pencil icon) and the app picks it up on next refresh, 
 ```json
 {
   "notice": "Optional message shown at the top of the app",
-  "live": {
+  "watchAll": {
     "enabled": true,
-    "title": "Arsenal vs Chelsea",
-    "competition": "Premier League",
-    "kickoff": "2026-12-13T17:30:00Z",
-    "url": "https://…",
-    "buttonText": "Watch live"
+    "url": "https://…your DStv link…",
+    "buttonText": "Watch on DStv"
   },
+  "live": [
+    {
+      "enabled": true,
+      "title": "Arsenal vs Chelsea",
+      "competition": "Premier League",
+      "kickoff": "2026-12-13T17:30:00Z",
+      "url": "https://…",
+      "buttonText": "Watch live"
+    }
+  ],
   "ads": { "enabled": false, "bannerUnitId": "ca-app-pub-…/…" }
 }
 ```
 
-- **Live game**: set `enabled: true` and paste the link for a UCL or Premier League game. Use
-  only licensed streams (e.g. the broadcaster's own page): Google Play removes apps that link
-  to pirated streams.
+- **Watch tab**: lists today's Champions League and Premier League games automatically.
+  - `watchAll` puts one button (e.g. "Watch on DStv") on **every** game. Set it once; no daily edits.
+  - `live` is optional: a featured card at the top, and a game-specific link for any game whose
+    teams appear in its `title` (it overrides `watchAll` for that game).
+  - Use only licensed streams (e.g. DStv, where each viewer signs in with their own subscription).
+    Google Play removes apps that link to pirated streams.
 - **Ads**: once you have downloads, create an AdMob account, add the app, then:
   put your **AdMob app id** in `android/gradle.properties` (`admobAppId`) and release a new build,
   and put your **banner unit id** in `config.json` with `enabled: true`. Until then keep

@@ -1,5 +1,10 @@
 {
   "notice": "",
+  "watchAll": {
+    "enabled": false,
+    "url": "PASTE-YOUR-DSTV-LINK-HERE",
+    "buttonText": "Watch on DStv"
+  },
   "live": [
     {
       "enabled": false,

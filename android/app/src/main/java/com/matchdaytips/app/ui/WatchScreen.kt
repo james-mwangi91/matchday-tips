@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.matchdaytips.app.data.LiveMatch
 import com.matchdaytips.app.data.TopGame
 
-fun LazyListScope.watchContent(streams: List<LiveMatch>, games: List<TopGame>) {
+fun LazyListScope.watchContent(streams: List<LiveMatch>, games: List<TopGame>, watchAll: LiveMatch? = null) {
     item {
         Column(Modifier.padding(top = 4.dp)) {
             Text("Watch", style = MaterialTheme.typography.headlineMedium)
@@ -63,7 +63,7 @@ fun LazyListScope.watchContent(streams: List<LiveMatch>, games: List<TopGame>) {
         }
     } else {
         items(games) { game ->
-            GameCard(game, streams.firstOrNull { matches(it, game) })
+            GameCard(game, streams.firstOrNull { matches(it, game) } ?: watchAll)
         }
     }
 }

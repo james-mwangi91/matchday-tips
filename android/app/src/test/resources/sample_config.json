@@ -3,5 +3,6 @@
   "live": [
     {"title": "Manchester City vs Chelsea", "competition": "Premier League", "kickoff": "2026-12-12T17:30:00Z", "url": "https://example.com/stream", "buttonText": "Watch live"}
   ],
+  "watchAll": {"enabled": true, "url": "https://example.com/dstv", "buttonText": "Watch on DStv"},
   "ads": {"enabled": true, "bannerUnitId": "test"}
 }

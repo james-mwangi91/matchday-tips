@@ -73,6 +73,8 @@ data class AdsConfig(val enabled: Boolean, val bannerUnitId: String)
 data class AppConfig(
     val notice: String,
     val live: List<LiveMatch>,
+    /** One link (e.g. DStv) shown on every big game that has no link of its own. */
+    val watchAll: LiveMatch?,
     val ads: AdsConfig,
 )
 
@@ -166,9 +168,20 @@ fun parseConfig(json: String): AppConfig {
         )
     }.filter { it.enabled && it.url.isNotBlank() }
     val ads = o.optJSONObject("ads")
+    val watchAll = o.optJSONObject("watchAll")?.let {
+        LiveMatch(
+            enabled = it.optBoolean("enabled", true),
+            title = "",
+            competition = "",
+            kickoff = "",
+            url = it.str("url"),
+            buttonText = it.str("buttonText").ifBlank { "Watch live" },
+        )
+    }?.takeIf { it.enabled && it.url.isNotBlank() }
     return AppConfig(
         notice = o.str("notice"),
         live = live,
+        watchAll = watchAll,
         ads = AdsConfig(
             enabled = ads?.optBoolean("enabled", false) ?: false,
             bannerUnitId = ads?.str("bannerUnitId") ?: "",
