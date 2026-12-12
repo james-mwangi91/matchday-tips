@@ -340,7 +340,8 @@ fan would understand (name the key fact, no hype, no guarantees). The reason
 must argue for that exact selection: for a goals line, say why the match will
 finish over (or under) that number of goals. Leave out
 anything you would not back. At most two candidates per fixture. Aim for
-about 15-30 picks in total when the day has enough fixtures."""
+about 30-45 picks across as many different fixtures as you can, mixing
+match-winner and goals selections, when the day has enough fixtures."""
 
 
 def candidates_prompt(candidates: list[dict], today_label: str) -> str:
