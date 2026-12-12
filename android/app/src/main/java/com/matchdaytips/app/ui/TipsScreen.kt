@@ -190,7 +190,7 @@ private fun Ticket(slip: Slip, date: String, expandAll: Boolean) {
         }
         if (slip.legs.any { it.approxOdds }) {
             Text(
-                "~ estimated from the match-winner market; your bookmaker's price may differ slightly.",
+                "~ estimated from this match's bookmaker odds; your bookmaker's price may differ slightly.",
                 color = Muted, fontSize = 11.sp, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp),
             )
         }

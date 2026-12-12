@@ -35,7 +35,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
-from itertools import combinations
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -75,21 +74,21 @@ SLIP_SPECS = [
         "title": "Safe Picks",
         "subtitle": "3-5 games · total odds 3-5",
         "min_legs": 3, "max_legs": 5, "min_odds": 3.0, "max_odds": 5.0,
-        "leg_min_odds": 1.15, "leg_max_odds": 1.75, "pool": 18,
+        "leg_min_odds": 1.15, "leg_max_odds": 1.75,
     },
     {
         "id": "double",
         "title": "2 Odds",
         "subtitle": "1-2 games · total odds about 2",
         "min_legs": 1, "max_legs": 2, "min_odds": 1.85, "max_odds": 2.35,
-        "leg_min_odds": 1.25, "leg_max_odds": 2.35, "pool": 30,
+        "leg_min_odds": 1.25, "leg_max_odds": 2.35,
     },
     {
         "id": "multi",
         "title": "Multibet",
         "subtitle": "5-7 games · total odds 10-20",
         "min_legs": 5, "max_legs": 7, "min_odds": 10.0, "max_odds": 20.0,
-        "leg_min_odds": 1.25, "leg_max_odds": 2.6, "pool": 22,
+        "leg_min_odds": 1.25, "leg_max_odds": 2.6,
     },
 ]
 
@@ -158,6 +157,60 @@ def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: da
 # Candidates: every reasonable selection with a market (bookmaker) probability
 # --------------------------------------------------------------------------- #
 
+# --------------------------------------------------------------------------- #
+# Goals model: bookmakers' bulk odds only carry the main goals line (2.5), so
+# Over/Under 1.5 and 3.5 and Both Teams To Score are priced from a Poisson
+# model fitted to each match's 1X2 and Over/Under 2.5 probabilities.
+# --------------------------------------------------------------------------- #
+
+GOAL_MARGIN = 1.06  # typical bookmaker margin, so estimated odds stay realistic
+MAX_GOALS = 10
+
+
+def _pmf(lam: float) -> list[float]:
+    out, p = [], math.exp(-lam)
+    for k in range(MAX_GOALS + 1):
+        out.append(p)
+        p *= lam / (k + 1)
+    return out
+
+
+def score_probs(lh: float, la: float) -> dict:
+    ph, pa = _pmf(lh), _pmf(la)
+    home = draw = away = 0.0
+    total = [0.0] * (2 * MAX_GOALS + 1)
+    for i, x in enumerate(ph):
+        for j, y in enumerate(pa):
+            q = x * y
+            total[i + j] += q
+            if i > j:
+                home += q
+            elif i == j:
+                draw += q
+            else:
+                away += q
+    def over(line):
+        return 1 - sum(total[: int(line) + 1])
+    return {"home": home, "draw": draw, "away": away,
+            "over": {1.5: over(1.5), 2.5: over(2.5), 3.5: over(3.5)},
+            "btts": (1 - ph[0]) * (1 - pa[0])}
+
+
+def fit_goals(ph: float, pd: float, pa: float, po25: float) -> tuple[float, float]:
+    """Expected goals (home, away) that best reproduce the market probabilities."""
+    def err(lh, la):
+        m = score_probs(lh, la)
+        return ((m["home"] - ph) ** 2 + (m["draw"] - pd) ** 2 + (m["away"] - pa) ** 2
+                + (m["over"][2.5] - po25) ** 2)
+    best = min(((lh / 10, la / 10) for lh in range(2, 41, 2) for la in range(2, 41, 2)),
+               key=lambda g: err(*g))
+    for step in (0.05, 0.01):
+        lh0, la0 = best
+        best = min(((lh0 + i * step, la0 + j * step) for i in range(-4, 5) for j in range(-4, 5)
+                    if lh0 + i * step > 0.05 and la0 + j * step > 0.05), key=lambda g: err(*g))
+    return best
+
+
 def build_candidates(events: list[dict]) -> list[dict]:
     out = []
     for ev in events:
@@ -207,26 +260,35 @@ def build_candidates(events: list[dict]) -> list[dict]:
             add("h2h", side, f"{names[side]} to win" if side != "draw" else "Draw",
                 h2h_probs[side], h2h_prices[side])
 
-        # Double chance priced from the 1X2 market (bookmakers' own DC prices are
-        # not on the free plan). A 5% margin is added so the odds stay realistic.
-        if all(len(h2h_probs[s]) >= 2 for s in h2h_probs):
-            avg = {s: sum(v) / len(v) for s, v in h2h_probs.items()}
-            for pick, a, b, label in (("1X", "home", "draw", f"{home} or Draw"),
-                                      ("X2", "draw", "away", f"{away} or Draw"),
-                                      ("12", "home", "away", f"{home} or {away}")):
-                p = avg[a] + avg[b]
-                price = round(1 / (p * 1.05), 2)
-                out.append({**base, "id": f"{ev['id']}|dc|{pick}", "market": "double_chance",
-                            "pick": pick, "label": label, "market_prob": round(p, 4),
-                            "odds": price, "approx_odds": True, "point": None,
-                            "books": len(h2h_probs["home"])})
-
         for point, sides in totals.items():
             if point not in (1.5, 2.5, 3.5):  # standard lines only: no pushes, easy to find at any bookmaker
                 continue
             for side in ("over", "under"):
                 add("totals", side, f"{side.title()} {point:g} goals", sides[side][0], sides[side][1],
                     point=point)
+
+        # Goals markets the bulk odds don't carry, priced from the goals model.
+        main = totals.get(2.5)
+        if main and len(main["over"][0]) >= 3 and all(len(h2h_probs[k]) >= 3 for k in h2h_probs):
+            avg = {k: sum(v) / len(v) for k, v in h2h_probs.items()}
+            po25 = sum(main["over"][0]) / len(main["over"][0])
+            m = score_probs(*fit_goals(avg["home"], avg["draw"], avg["away"], po25))
+            books = len(h2h_probs["home"])
+
+            def derived(market, pick, label, prob, point=None):
+                suffix = f"|{point:g}" if point is not None else ""
+                out.append({**base, "id": f"{ev['id']}|{market}|{pick}{suffix}", "market": market,
+                            "pick": pick, "label": label, "market_prob": round(prob, 4),
+                            "odds": round(1 / (prob * GOAL_MARGIN), 2), "approx_odds": True,
+                            "point": point, "books": books})
+
+            for point in (1.5, 3.5):
+                if point in totals and len(totals[point]["over"][0]) >= 3:
+                    continue  # real bookmaker prices already added
+                derived("totals", "over", f"Over {point:g} goals", m["over"][point], point)
+                derived("totals", "under", f"Under {point:g} goals", 1 - m["over"][point], point)
+            derived("btts", "yes", "Both teams to score", m["btts"])
+            derived("btts", "no", "Both teams to score: No", 1 - m["btts"])
 
     # Keep selections that can sit on a slip: not too short, not long shots.
     return [c for c in out if 1.15 <= c["odds"] <= 2.6 and c["market_prob"] >= 0.36]
@@ -266,7 +328,9 @@ bookmaker consensus probability (margin removed) and average decimal odds.
 
 Use web search to check the facts that move a result: injuries and suspensions of
 key players, rotation (cup or European games either side), recent form, and
-anything unusual such as a manager change or nothing to play for. Search the
+anything unusual such as a manager change or nothing to play for. For goals
+picks, look at both sides' recent scoring and conceding, and missing strikers or
+defenders. Search the
 bigger games and any candidate you are unsure about; you do not need to search
 every fixture.
 
@@ -410,47 +474,51 @@ def score_candidates(candidates: list[dict], review: dict[str, dict]) -> list[di
 
 
 def best_slip(pool: list[dict], spec: dict, exclude: set[str]) -> list[dict] | None:
+    """Slip with the highest combined win chance whose total odds fit the spec.
+
+    Depth-first search over picks sorted by win chance, one pick per match.
+    Adding a leg can only lower the combined chance, so any branch already
+    below the best slip found is cut off; branches over the odds cap are too.
+    """
     cands = [c for c in pool if c["event_id"] not in exclude
              and spec["leg_min_odds"] <= c["odds"] <= spec["leg_max_odds"]]
     cands.sort(key=lambda c: c["prob"], reverse=True)
-    cands = cands[: spec["pool"]]
-    best, best_score = None, -math.inf
-    target = math.sqrt(spec["min_odds"] * spec["max_odds"])
-    for n in range(spec["min_legs"], spec["max_legs"] + 1):
-        for combo in combinations(cands, n):
-            if len({c["event_id"] for c in combo}) < n:
-                continue
-            total = math.prod(c["odds"] for c in combo)
-            if not spec["min_odds"] <= total <= spec["max_odds"]:
-                continue
-            win = sum(math.log(c["prob"]) for c in combo)
+    cands = cands[:45]
+    lo, hi = spec["min_odds"], spec["max_odds"]
+    target = math.log(math.sqrt(lo * hi))
+    top_leg = max((math.log(c["odds"]) for c in cands), default=0.0)
+    best: list[dict] | None = None
+    best_score = -math.inf
+    chosen: list[dict] = []
+    events: set[str] = set()
+
+    def dfs(start: int, log_odds: float, log_p: float):
+        nonlocal best, best_score
+        n = len(chosen)
+        if n >= spec["min_legs"] and math.log(lo) <= log_odds <= math.log(hi):
             # Highest combined win chance; tiny nudge toward the middle of the odds range.
-            score = win - 0.02 * abs(math.log(total / target))
+            score = log_p - 0.02 * abs(log_odds - target)
             if score > best_score:
-                best, best_score = list(combo), score
+                best, best_score = list(chosen), score
+        if n == spec["max_legs"]:
+            return
+        for i in range(start, len(cands)):
+            c = cands[i]
+            if c["event_id"] in events:
+                continue
+            lo2, lp2 = log_odds + math.log(c["odds"]), log_p + math.log(c["prob"])
+            if lo2 > math.log(hi) or lp2 < best_score - 0.05:
+                continue
+            if lo2 + (spec["max_legs"] - n - 1) * top_leg < math.log(lo):
+                continue  # can't reach the minimum odds even with the longest picks left
+            chosen.append(c)
+            events.add(c["event_id"])
+            dfs(i + 1, lo2, lp2)
+            chosen.pop()
+            events.discard(c["event_id"])
+
+    dfs(0, 0.0, 0.0)
     return best
-
-
-def top_games(events: list[dict]) -> list[dict]:
-    """Today's Champions League and Premier League games for the Watch tab."""
-    games = []
-    for ev in events:
-        if ev["sport_key"] not in WATCH_LEAGUES:
-            continue
-        prices = {"home": [], "draw": [], "away": []}
-        for bm in ev.get("bookmakers", []):
-            for m in bm.get("markets", []):
-                if m["key"] == "h2h":
-                    for o in m["outcomes"]:
-                        side = ("home" if o["name"] == ev["home_team"]
-                                else "away" if o["name"] == ev["away_team"] else "draw")
-                        prices[side].append(o["price"])
-        avg = {k: (round(sum(v) / len(v), 2) if v else None) for k, v in prices.items()}
-        games.append({"eventId": ev["id"], "sportKey": ev["sport_key"], "league": ev["league"], "home": ev["home_team"],
-                      "away": ev["away_team"], "kickoff": ev["commence_time"],
-                      "homeOdds": avg["home"], "drawOdds": avg["draw"], "awayOdds": avg["away"]})
-    games.sort(key=lambda g: (WATCH_LEAGUES.index(g["sportKey"]), g["kickoff"]))
-    return games
 
 
 def build_slips(pool: list[dict]) -> list[dict]:
@@ -488,7 +556,9 @@ def grade_leg(leg: dict, game: dict) -> str:
     m, p = leg["market"], leg["pick"]
     if m == "h2h":
         won = (p == "home" and h > a) or (p == "away" and a > h) or (p == "draw" and h == a)
-    elif m == "double_chance":
+    elif m == "btts":
+        won = (h > 0 and a > 0) if p == "yes" else (h == 0 or a == 0)
+    elif m == "double_chance":  # older slips in history
         won = (p == "1X" and h >= a) or (p == "X2" and a >= h) or (p == "12" and h != a)
     elif m == "totals":
         goals, line = h + a, float(leg["point"])
