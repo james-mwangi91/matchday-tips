@@ -133,7 +133,7 @@ def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: da
     for lg in leagues:
         if not api.get(f"/sports/{lg['key']}/events", **window):  # free: skip empty leagues
             continue
-        odds = api.get(f"/sports/{lg['key']}/odds", regions="eu,uk", markets="h2h,totals",
+        odds = api.get(f"/sports/{lg['key']}/odds", regions="eu", markets="h2h,totals",
                        oddsFormat="decimal", **window)
         for ev in odds:
             ev["league"] = lg["title"]
@@ -180,7 +180,7 @@ def build_candidates(events: list[dict]) -> list[dict]:
         }
 
         def add(market, pick, label, probs, prices, approx=False, point=None):
-            if len(probs) < 2:
+            if len(probs) < 3:  # need a real consensus, not one odd bookmaker
                 return
             p = sum(probs) / len(probs)
             price = sum(prices) / len(prices)
@@ -208,6 +208,8 @@ def build_candidates(events: list[dict]) -> list[dict]:
                             "books": len(h2h_probs["home"])})
 
         for point, sides in totals.items():
+            if point not in (1.5, 2.5, 3.5):  # standard lines only: no pushes, easy to find at any bookmaker
+                continue
             for side in ("over", "under"):
                 add("totals", side, f"{side.title()} {point:g} goals", sides[side][0], sides[side][1],
                     point=point)
@@ -256,7 +258,9 @@ every fixture.
 
 Return the candidates you would back, each with your own win probability as a
 whole-number percentage (1-99) and a reason of one or two short sentences a
-fan would understand (name the key fact, no hype, no guarantees). Leave out
+fan would understand (name the key fact, no hype, no guarantees). The reason
+must argue for that exact selection: for a goals line, say why the match will
+finish over (or under) that number of goals. Leave out
 anything you would not back. At most two candidates per fixture. Aim for
 about 15-30 picks in total when the day has enough fixtures."""
 
