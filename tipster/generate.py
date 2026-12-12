@@ -521,6 +521,28 @@ def best_slip(pool: list[dict], spec: dict, exclude: set[str]) -> list[dict] | N
     return best
 
 
+def top_games(events: list[dict]) -> list[dict]:
+    """Today's Champions League and Premier League games for the Watch tab."""
+    games = []
+    for ev in events:
+        if ev["sport_key"] not in WATCH_LEAGUES:
+            continue
+        prices = {"home": [], "draw": [], "away": []}
+        for bm in ev.get("bookmakers", []):
+            for m in bm.get("markets", []):
+                if m["key"] == "h2h":
+                    for o in m["outcomes"]:
+                        side = ("home" if o["name"] == ev["home_team"]
+                                else "away" if o["name"] == ev["away_team"] else "draw")
+                        prices[side].append(o["price"])
+        avg = {k: (round(sum(v) / len(v), 2) if v else None) for k, v in prices.items()}
+        games.append({"eventId": ev["id"], "sportKey": ev["sport_key"], "league": ev["league"], "home": ev["home_team"],
+                      "away": ev["away_team"], "kickoff": ev["commence_time"],
+                      "homeOdds": avg["home"], "drawOdds": avg["draw"], "awayOdds": avg["away"]})
+    games.sort(key=lambda g: (WATCH_LEAGUES.index(g["sportKey"]), g["kickoff"]))
+    return games
+
+
 def build_slips(pool: list[dict]) -> list[dict]:
     used: set[str] = set()
     slips = []
