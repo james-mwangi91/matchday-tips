@@ -194,7 +194,8 @@ def build_candidates(events: list[dict]) -> list[dict]:
                 return
             p = sum(probs) / len(probs)
             price = sum(prices) / len(prices)
-            out.append({**base, "id": f"{ev['id']}|{market}|{pick}", "market": market, "pick": pick,
+            cid = f"{ev['id']}|{market}|{pick}" + (f"|{point:g}" if point is not None else "")
+            out.append({**base, "id": cid, "market": market, "pick": pick,
                         "label": label, "market_prob": round(p, 4), "odds": round(price, 2),
                         "approx_odds": approx, "point": point, "books": len(probs)})
 
