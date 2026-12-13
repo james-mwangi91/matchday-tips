@@ -22,7 +22,8 @@
       "approxOdds": true,
       "confidence": 77,
       "reason": "Cagliari and Venezia are both lower-table Serie A sides who play tight, low-scoring games, so a 4+ goal match is unlikely.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-0"
      },
      {
       "eventId": "8355d2b362515c39c6512b7ae68a9ee1",
@@ -39,7 +40,8 @@
       "approxOdds": false,
       "confidence": 64,
       "reason": "PSG have won the recent derbies against Paris FC, and even a rotated PSG side has a big gap in quality.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-0"
      },
      {
       "eventId": "6f104e29ae14ebba34d3b1059afbb51b",
@@ -56,12 +58,13 @@
       "approxOdds": false,
       "confidence": 58,
       "reason": "City are strong at the Etihad with Haaland leading the line, and they are clear favourites against an inconsistent Chelsea.",
-      "result": "pending"
+      "result": "lost",
+      "score": "3-3"
      }
     ],
     "totalOdds": 3.01,
     "winChance": 28,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "double",
@@ -83,7 +86,8 @@
       "approxOdds": true,
       "confidence": 74,
       "reason": "Standard Liège's games are typically low-scoring, and Zulte Waregem against them looks like a tight, scrappy match.",
-      "result": "pending"
+      "result": "lost",
+      "score": "4-2"
      },
      {
       "eventId": "52a005e23716872fc40b6471bdfcc80f",
@@ -100,12 +104,13 @@
       "approxOdds": false,
       "confidence": 65,
       "reason": "Betis have far more quality than promoted Racing Santander and should win at home in Seville.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-1"
      }
     ],
     "totalOdds": 1.85,
     "winChance": 48,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "multi",
@@ -127,7 +132,8 @@
       "approxOdds": false,
       "confidence": 66,
       "reason": "Stuttgart are strong at home and Union Berlin rarely threaten going forward away from home.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "6fb96e16be971464e556f512e0941572",
@@ -144,7 +150,8 @@
       "approxOdds": false,
       "confidence": 66,
       "reason": "Wolves top the Championship and have won five home games in a row. Millwall have lost half their league games.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-1"
      },
      {
       "eventId": "cb69adc7749a33a691b327cc6ee4bb3f",
@@ -161,7 +168,8 @@
       "approxOdds": true,
       "confidence": 76,
       "reason": "Santa Clara are defensive and low-scoring away from home, so this should stay at three goals or fewer.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-0"
      },
      {
       "eventId": "6f104e29ae14ebba34d3b1059afbb51b",
@@ -178,7 +186,8 @@
       "approxOdds": false,
       "confidence": 58,
       "reason": "City are strong at the Etihad with Haaland leading the line, and they are clear favourites against an inconsistent Chelsea.",
-      "result": "pending"
+      "result": "lost",
+      "score": "3-3"
      },
      {
       "eventId": "23af5162e573cc8ef3b0329d416d542c",
@@ -195,7 +204,8 @@
       "approxOdds": true,
       "confidence": 74,
       "reason": "Standard Liège's games are typically low-scoring, and Zulte Waregem against them looks like a tight, scrappy match.",
-      "result": "pending"
+      "result": "lost",
+      "score": "4-2"
      },
      {
       "eventId": "3a0779ac46ba3e73bb7dda80861e555d",
@@ -212,7 +222,8 @@
       "approxOdds": true,
       "confidence": 74,
       "reason": "Le Havre's home games are usually low-scoring, and newly promoted Le Mans tend to sit deep, so 4+ goals is unlikely.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-0"
      },
      {
       "eventId": "52a005e23716872fc40b6471bdfcc80f",
@@ -229,10 +240,216 @@
       "approxOdds": false,
       "confidence": 65,
       "reason": "Betis have far more quality than promoted Racing Santander and should win at home in Seville.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-1"
      }
     ],
     "totalOdds": 10.02,
+    "winChance": 7,
+    "status": "lost"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-13",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "c66e1762c11433729f3ab6339595e945",
+      "sportKey": "soccer_portugal_primeira_liga",
+      "league": "Primeira Liga - Portugal",
+      "home": "Vitória SC",
+      "away": "Alverca",
+      "kickoff": "2026-12-13T18:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.29,
+      "approxOdds": true,
+      "confidence": 73,
+      "reason": "This is a mid-table Portuguese game between Vitória and newly promoted Alverca, and those rarely go past three goals.",
+      "result": "pending"
+     },
+     {
+      "eventId": "39dfae8b536841370e74bd5579c9808b",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Napoli",
+      "away": "AC Milan",
+      "kickoff": "2026-12-13T19:45:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.39,
+      "approxOdds": true,
+      "confidence": 69,
+      "reason": "Top-of-the-table Serie A meetings between these two are usually tight and tactical, and three goals or fewer is the normal result.",
+      "result": "pending"
+     },
+     {
+      "eventId": "db66ca98c55cc867b1bec7b9522dd070",
+      "sportKey": "soccer_france_ligue_one",
+      "league": "Ligue 1 - France",
+      "home": "Lyon",
+      "away": "Marseille",
+      "kickoff": "2026-12-13T19:45:00Z",
+      "market": "btts",
+      "pick": "yes",
+      "point": null,
+      "label": "Both teams to score",
+      "odds": 1.68,
+      "approxOdds": true,
+      "confidence": 57,
+      "reason": "Both sides scored in all three recent 3-2 meetings, and the two teams are only a point apart, so neither is likely to sit back.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.01,
+    "winChance": 28,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "0fd25d85589a571a7fa15bd76f9f6c2a",
+      "sportKey": "soccer_netherlands_eredivisie",
+      "league": "Dutch Eredivisie",
+      "home": "Ajax",
+      "away": "SC Cambuur",
+      "kickoff": "2026-12-13T19:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Ajax to win",
+      "odds": 1.26,
+      "approxOdds": false,
+      "confidence": 74,
+      "reason": "Ajax are at home to a promoted side and have won 9 of the 11 recorded meetings with Cambuur. Previews make them clear favourites.",
+      "result": "pending"
+     },
+     {
+      "eventId": "547d4be26857a5298eebdcb3e90b2ffa",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Crystal Palace",
+      "away": "Manchester United",
+      "kickoff": "2026-12-13T19:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.65,
+      "approxOdds": false,
+      "confidence": 58,
+      "reason": "Palace are well organised at Selhurst Park, and recent Palace–United games have mostly been low-scoring.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 2.08,
+    "winChance": 43,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [
+     {
+      "eventId": "142ab5c4e101ef1b5f5213d6d686ef2e",
+      "sportKey": "soccer_germany_bundesliga",
+      "league": "Bundesliga - Germany",
+      "home": "Werder Bremen",
+      "away": "Bayer Leverkusen",
+      "kickoff": "2026-12-13T18:30:00Z",
+      "market": "h2h",
+      "pick": "away",
+      "point": null,
+      "label": "Bayer Leverkusen to win",
+      "odds": 1.83,
+      "approxOdds": false,
+      "confidence": 52,
+      "reason": "Leverkusen have the stronger squad and have usually beaten Bremen, who have struggled against top-half sides.",
+      "result": "pending"
+     },
+     {
+      "eventId": "0fd25d85589a571a7fa15bd76f9f6c2a",
+      "sportKey": "soccer_netherlands_eredivisie",
+      "league": "Dutch Eredivisie",
+      "home": "Ajax",
+      "away": "SC Cambuur",
+      "kickoff": "2026-12-13T19:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Ajax to win",
+      "odds": 1.26,
+      "approxOdds": false,
+      "confidence": 74,
+      "reason": "Ajax are at home to a promoted side and have won 9 of the 11 recorded meetings with Cambuur. Previews make them clear favourites.",
+      "result": "pending"
+     },
+     {
+      "eventId": "547d4be26857a5298eebdcb3e90b2ffa",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Crystal Palace",
+      "away": "Manchester United",
+      "kickoff": "2026-12-13T19:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.65,
+      "approxOdds": false,
+      "confidence": 58,
+      "reason": "Palace are well organised at Selhurst Park, and recent Palace–United games have mostly been low-scoring.",
+      "result": "pending"
+     },
+     {
+      "eventId": "db66ca98c55cc867b1bec7b9522dd070",
+      "sportKey": "soccer_france_ligue_one",
+      "league": "Ligue 1 - France",
+      "home": "Lyon",
+      "away": "Marseille",
+      "kickoff": "2026-12-13T19:45:00Z",
+      "market": "btts",
+      "pick": "yes",
+      "point": null,
+      "label": "Both teams to score",
+      "odds": 1.68,
+      "approxOdds": true,
+      "confidence": 57,
+      "reason": "Both sides scored in all three recent 3-2 meetings, and the two teams are only a point apart, so neither is likely to sit back.",
+      "result": "pending"
+     },
+     {
+      "eventId": "42c4e357e6ddcbfa0323f47bdd473cc4",
+      "sportKey": "soccer_portugal_primeira_liga",
+      "league": "Primeira Liga - Portugal",
+      "home": "FC Porto",
+      "away": "CF Estrela",
+      "kickoff": "2026-12-13T20:30:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.61,
+      "approxOdds": false,
+      "confidence": 58,
+      "reason": "Porto concede very little at home, so the game probably hinges on how many Porto score, and a 2-0 or 3-0 stays under the line.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 10.29,
     "winChance": 7,
     "status": "pending"
    }
