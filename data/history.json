@@ -273,7 +273,8 @@
       "approxOdds": true,
       "confidence": 73,
       "reason": "This is a mid-table Portuguese game between Vitória and newly promoted Alverca, and those rarely go past three goals.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "39dfae8b536841370e74bd5579c9808b",
@@ -290,7 +291,8 @@
       "approxOdds": true,
       "confidence": 69,
       "reason": "Top-of-the-table Serie A meetings between these two are usually tight and tactical, and three goals or fewer is the normal result.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      },
      {
       "eventId": "db66ca98c55cc867b1bec7b9522dd070",
@@ -307,12 +309,13 @@
       "approxOdds": true,
       "confidence": 57,
       "reason": "Both sides scored in all three recent 3-2 meetings, and the two teams are only a point apart, so neither is likely to sit back.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-2"
      }
     ],
     "totalOdds": 3.01,
     "winChance": 28,
-    "status": "pending"
+    "status": "won"
    },
    {
     "id": "double",
@@ -334,7 +337,8 @@
       "approxOdds": false,
       "confidence": 74,
       "reason": "Ajax are at home to a promoted side and have won 9 of the 11 recorded meetings with Cambuur. Previews make them clear favourites.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "547d4be26857a5298eebdcb3e90b2ffa",
@@ -351,12 +355,13 @@
       "approxOdds": false,
       "confidence": 58,
       "reason": "Palace are well organised at Selhurst Park, and recent Palace–United games have mostly been low-scoring.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      }
     ],
     "totalOdds": 2.08,
     "winChance": 43,
-    "status": "pending"
+    "status": "won"
    },
    {
     "id": "multi",
@@ -378,7 +383,8 @@
       "approxOdds": false,
       "confidence": 52,
       "reason": "Leverkusen have the stronger squad and have usually beaten Bremen, who have struggled against top-half sides.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-3"
      },
      {
       "eventId": "0fd25d85589a571a7fa15bd76f9f6c2a",
@@ -395,7 +401,8 @@
       "approxOdds": false,
       "confidence": 74,
       "reason": "Ajax are at home to a promoted side and have won 9 of the 11 recorded meetings with Cambuur. Previews make them clear favourites.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "547d4be26857a5298eebdcb3e90b2ffa",
@@ -412,7 +419,8 @@
       "approxOdds": false,
       "confidence": 58,
       "reason": "Palace are well organised at Selhurst Park, and recent Palace–United games have mostly been low-scoring.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "db66ca98c55cc867b1bec7b9522dd070",
@@ -429,7 +437,8 @@
       "approxOdds": true,
       "confidence": 57,
       "reason": "Both sides scored in all three recent 3-2 meetings, and the two teams are only a point apart, so neither is likely to sit back.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-2"
      },
      {
       "eventId": "42c4e357e6ddcbfa0323f47bdd473cc4",
@@ -446,11 +455,148 @@
       "approxOdds": false,
       "confidence": 58,
       "reason": "Porto concede very little at home, so the game probably hinges on how many Porto score, and a 2-0 or 3-0 stays under the line.",
-      "result": "pending"
+      "result": "lost",
+      "score": "3-2"
      }
     ],
     "totalOdds": 10.29,
     "winChance": 7,
+    "status": "lost"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-14",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "69e8360e54f526b39c6a48eb5082592d",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Juventus",
+      "away": "Monza",
+      "kickoff": "2026-12-14T19:45:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Juventus to win",
+      "odds": 1.4,
+      "approxOdds": false,
+      "confidence": 68,
+      "reason": "Juventus are strong at home, and Monza have taken just one point on the road all season. Monza's 12-goal striker Varela is also a doubt.",
+      "result": "pending"
+     },
+     {
+      "eventId": "1d1a2c119065ac2e071edcbb245bed65",
+      "sportKey": "soccer_spain_la_liga",
+      "league": "La Liga - Spain",
+      "home": "Espanyol",
+      "away": "Celta Vigo",
+      "kickoff": "2026-12-14T20:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.24,
+      "approxOdds": true,
+      "confidence": 75,
+      "reason": "Espanyol home games are usually tight and low-scoring, so four or more goals would be unusual.",
+      "result": "pending"
+     },
+     {
+      "eventId": "3687b7421ae896a7d4f204ac3a424207",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Hull City",
+      "away": "Tottenham Hotspur",
+      "kickoff": "2026-12-14T20:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.27,
+      "approxOdds": true,
+      "confidence": 75,
+      "reason": "Hull are without suspended top scorer McBurnie and previews expect a tight game around 1-1, so four or more goals looks unlikely.",
+      "result": "pending"
+     },
+     {
+      "eventId": "7f1ccd681d614d7a917e569c494ef297",
+      "sportKey": "soccer_portugal_primeira_liga",
+      "league": "Primeira Liga - Portugal",
+      "home": "Benfica",
+      "away": "Braga",
+      "kickoff": "2026-12-14T20:15:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Benfica to win",
+      "odds": 1.37,
+      "approxOdds": false,
+      "confidence": 67,
+      "reason": "Benfica are in hot form after wins of 6-1 and 4-0, sit second in the table and are at home at the Luz.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.02,
+    "winChance": 25,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "69e8360e54f526b39c6a48eb5082592d",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Juventus",
+      "away": "Monza",
+      "kickoff": "2026-12-14T19:45:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Juventus to win",
+      "odds": 1.4,
+      "approxOdds": false,
+      "confidence": 68,
+      "reason": "Juventus are strong at home, and Monza have taken just one point on the road all season. Monza's 12-goal striker Varela is also a doubt.",
+      "result": "pending"
+     },
+     {
+      "eventId": "7f1ccd681d614d7a917e569c494ef297",
+      "sportKey": "soccer_portugal_primeira_liga",
+      "league": "Primeira Liga - Portugal",
+      "home": "Benfica",
+      "away": "Braga",
+      "kickoff": "2026-12-14T20:15:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Benfica to win",
+      "odds": 1.37,
+      "approxOdds": false,
+      "confidence": 67,
+      "reason": "Benfica are in hot form after wins of 6-1 and 4-0, sit second in the table and are at home at the Luz.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.92,
+    "winChance": 45,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
     "status": "pending"
    }
   ]
