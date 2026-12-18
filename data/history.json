@@ -617,7 +617,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "double",
@@ -626,7 +626,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "multi",
@@ -635,7 +635,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    }
   ]
  },
@@ -662,7 +662,8 @@
       "approxOdds": true,
       "confidence": 73,
       "reason": "Craiova are likely to rotate with a league game two days later, and Copenhagen have been drawing a lot. A tight, low-scoring game looks most likely.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-3"
      },
      {
       "eventId": "9ad4edc5fa3c819130b3664c02160aff",
@@ -679,7 +680,8 @@
       "approxOdds": false,
       "confidence": 64,
       "reason": "Midtjylland are in strong form (WWWWD) and hard to beat in Herning. Hajduk have lost three of their last five.",
-      "result": "pending"
+      "result": "lost",
+      "score": "0-0"
      },
      {
       "eventId": "227b2860f45200bd1ffd98bf92f1b785",
@@ -696,12 +698,13 @@
       "approxOdds": false,
       "confidence": 61,
       "reason": "Getafe are built to defend deep and frustrate, so a free-scoring game looks unlikely. Three goals or fewer is the most likely outcome.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-2"
      }
     ],
     "totalOdds": 3.04,
     "winChance": 28,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "double",
@@ -723,12 +726,13 @@
       "approxOdds": false,
       "confidence": 52,
       "reason": "Brighton are unbeaten in the competition with a strong defensive record, and Rutter is in form. Panathinaikos have been patchy at home and are missing Ingason.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-1"
      }
     ],
     "totalOdds": 1.86,
     "winChance": 52,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "multi",
@@ -750,7 +754,8 @@
       "approxOdds": false,
       "confidence": 66,
       "reason": "Jablonec are at home and much the stronger side against Georgian outsiders Iberia 1999.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-0"
      },
      {
       "eventId": "85570e402012366d07aac06816743d91",
@@ -767,7 +772,8 @@
       "approxOdds": true,
       "confidence": 66,
       "reason": "Žalgiris have struggled to create chances against better sides. Freiburg's organised defence should give them a good chance of a clean sheet.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-3"
      },
      {
       "eventId": "5d6ee5c808bd63367280e97a4d7c4c5a",
@@ -784,7 +790,8 @@
       "approxOdds": true,
       "confidence": 65,
       "reason": "Previews expect a tight game, with 1-1 the most common prediction, and both sides look solid at the back. Four or more goals looks unlikely.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "1bd7aa1e3f60563a1a32de29f80587e9",
@@ -801,7 +808,8 @@
       "approxOdds": false,
       "confidence": 65,
       "reason": "Inter Escaldes are a part-time Andorran side. AGF are much stronger and should control the game, though Escaldes did beat Copenhagen 2-0 earlier in the group.",
-      "result": "pending"
+      "result": "lost",
+      "score": "0-0"
      },
      {
       "eventId": "3c1656f648edd2a10ed8707c55655af2",
@@ -818,7 +826,8 @@
       "approxOdds": true,
       "confidence": 62,
       "reason": "Two evenly matched attacking sides with shaky defences. Both have reasons to push for the win in the final round.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-0"
      },
      {
       "eventId": "1357e9782cf16f6d9cc532bd9ce260bf",
@@ -835,10 +844,233 @@
       "approxOdds": true,
       "confidence": 59,
       "reason": "Brann are dangerous going forward and Gent rarely keep clean sheets, so a goal at each end is likely.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-0"
      }
     ],
     "totalOdds": 10.46,
+    "winChance": 7,
+    "status": "lost"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-18",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "986482be02b11ae3818dd624e2463771",
+      "sportKey": "soccer_netherlands_eredivisie",
+      "league": "Dutch Eredivisie",
+      "home": "SC Telstar",
+      "away": "Willem II",
+      "kickoff": "2026-12-18T19:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.43,
+      "approxOdds": true,
+      "confidence": 68,
+      "reason": "Telstar are winless in five, and Willem II have kept back-to-back clean sheets under Streppel. Two bottom-half sides look likely to play a tight game rather than a shootout.",
+      "result": "pending"
+     },
+     {
+      "eventId": "026080c40e97796947786400a5843ec9",
+      "sportKey": "soccer_germany_bundesliga",
+      "league": "Bundesliga - Germany",
+      "home": "Bayern Munich",
+      "away": "Werder Bremen",
+      "kickoff": "2026-12-18T19:30:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Bayern Munich to win",
+      "odds": 1.33,
+      "approxOdds": false,
+      "confidence": 72,
+      "reason": "Bayern at the Allianz Arena are still clear favourites over a Bremen side with poor recent form. Kane, Musiala and Neuer being out lowers their ceiling, but Bayern have the depth to win.",
+      "result": "pending"
+     },
+     {
+      "eventId": "2d1953b6e59e78fc4fa48b33501f0ed4",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Lecce",
+      "away": "Inter Milan",
+      "kickoff": "2026-12-18T19:45:00Z",
+      "market": "h2h",
+      "pick": "away",
+      "point": null,
+      "label": "Inter Milan to win",
+      "odds": 1.29,
+      "approxOdds": false,
+      "confidence": 72,
+      "reason": "Inter have the far stronger squad, and Lecce have recently lost to Atalanta and Lazio. Inter's poor defensive run and possible rotation before the Supercoppa keep this below the market price.",
+      "result": "pending"
+     },
+     {
+      "eventId": "96cbc54c1ea6c6e96fbd93cfab86b736",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "West Bromwich Albion",
+      "away": "Sheffield United",
+      "kickoff": "2026-12-18T20:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.23,
+      "approxOdds": true,
+      "confidence": 77,
+      "reason": "Sheffield United have drawn four of their last five, and previews expect a close game. Four or more goals would be unusual in a tight Championship match like this.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.02,
+    "winChance": 27,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "a59c135ff20f24b122d68dc19653f8b5",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Frosinone",
+      "away": "Lazio",
+      "kickoff": "2026-12-18T17:30:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 3.5,
+      "label": "Over 3.5 goals",
+      "odds": 1.88,
+      "approxOdds": false,
+      "confidence": 51,
+      "reason": "Frosinone have scored 35 goals in 15 games and are strong at home. Both teams have scored in four of league leaders Lazio's last five games, so a high-scoring match is slightly more likely than not.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.88,
+    "winChance": 51,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [
+     {
+      "eventId": "d1f98c3fc3a70c5b287e38df88abfb23",
+      "sportKey": "soccer_turkey_super_league",
+      "league": "Turkey Super League",
+      "home": "Amed SK",
+      "away": "Goztepe",
+      "kickoff": "2026-12-18T17:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.35,
+      "approxOdds": true,
+      "confidence": 71,
+      "reason": "Goztepe are a well-organised defensive side, and evenly matched mid-table Turkish games rarely go past three goals.",
+      "result": "pending"
+     },
+     {
+      "eventId": "f29d1de5158ec45a01d328bf59624bf1",
+      "sportKey": "soccer_turkey_super_league",
+      "league": "Turkey Super League",
+      "home": "Kasimpasa SK",
+      "away": "Fenerbahce",
+      "kickoff": "2026-12-18T17:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 2.5,
+      "label": "Over 2.5 goals",
+      "odds": 1.48,
+      "approxOdds": false,
+      "confidence": 61,
+      "reason": "Fenerbahce should score two or more on their own, and Kasimpasa usually get a goal at home. That makes three goals in total a likely outcome.",
+      "result": "pending"
+     },
+     {
+      "eventId": "a59c135ff20f24b122d68dc19653f8b5",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Frosinone",
+      "away": "Lazio",
+      "kickoff": "2026-12-18T17:30:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 3.5,
+      "label": "Over 3.5 goals",
+      "odds": 1.88,
+      "approxOdds": false,
+      "confidence": 51,
+      "reason": "Frosinone have scored 35 goals in 15 games and are strong at home. Both teams have scored in four of league leaders Lazio's last five games, so a high-scoring match is slightly more likely than not.",
+      "result": "pending"
+     },
+     {
+      "eventId": "986482be02b11ae3818dd624e2463771",
+      "sportKey": "soccer_netherlands_eredivisie",
+      "league": "Dutch Eredivisie",
+      "home": "SC Telstar",
+      "away": "Willem II",
+      "kickoff": "2026-12-18T19:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.43,
+      "approxOdds": true,
+      "confidence": 68,
+      "reason": "Telstar are winless in five, and Willem II have kept back-to-back clean sheets under Streppel. Two bottom-half sides look likely to play a tight game rather than a shootout.",
+      "result": "pending"
+     },
+     {
+      "eventId": "026080c40e97796947786400a5843ec9",
+      "sportKey": "soccer_germany_bundesliga",
+      "league": "Bundesliga - Germany",
+      "home": "Bayern Munich",
+      "away": "Werder Bremen",
+      "kickoff": "2026-12-18T19:30:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Bayern Munich to win",
+      "odds": 1.33,
+      "approxOdds": false,
+      "confidence": 72,
+      "reason": "Bayern at the Allianz Arena are still clear favourites over a Bremen side with poor recent form. Kane, Musiala and Neuer being out lowers their ceiling, but Bayern have the depth to win.",
+      "result": "pending"
+     },
+     {
+      "eventId": "c4d61bd41d982c8374fd5c258c6e4a31",
+      "sportKey": "soccer_belgium_first_div",
+      "league": "Belgium First Div",
+      "home": "Royal Antwerp",
+      "away": "Leuven",
+      "kickoff": "2026-12-18T19:45:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.4,
+      "approxOdds": true,
+      "confidence": 67,
+      "reason": "The two teams are rated almost level by the market, so this should be a cagey game. Most Belgian league matches between closely matched sides finish with three goals or fewer.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 10.0,
     "winChance": 7,
     "status": "pending"
    }
