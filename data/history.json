@@ -1110,7 +1110,8 @@
       "approxOdds": true,
       "confidence": 70,
       "reason": "Millwall are hard to break down at the Den, and this south London derby should be tight and physical.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      },
      {
       "eventId": "91ca811407fc5b82208b43efda901a3d",
@@ -1127,7 +1128,8 @@
       "approxOdds": false,
       "confidence": 56,
       "reason": "Dundee United v Kilmarnock is an evenly matched game that usually finishes with three goals or fewer.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-0"
      },
      {
       "eventId": "ca9ff199a781912f8c0a2cd66b2d606a",
@@ -1144,12 +1146,13 @@
       "approxOdds": true,
       "confidence": 71,
       "reason": "Lommel and La Louvière have modest attacks, which points to a tight game with three goals or fewer.",
-      "result": "pending"
+      "result": "lost",
+      "score": "3-3"
      }
     ],
     "totalOdds": 3.0,
     "winChance": 28,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "double",
@@ -1171,7 +1174,8 @@
       "approxOdds": false,
       "confidence": 66,
       "reason": "Leverkusen are second and have won their last seven Bundesliga meetings with Frankfurt, though Frankfurt are unbeaten in eight.",
-      "result": "pending"
+      "result": "won",
+      "score": "4-1"
      },
      {
       "eventId": "716a71781cfd2a2fe8c573ce066ec64a",
@@ -1188,12 +1192,13 @@
       "approxOdds": true,
       "confidence": 72,
       "reason": "Burnley are traditionally well organised at the back and Stoke games tend to be low-scoring, so four goals is unlikely.",
-      "result": "pending"
+      "result": "lost",
+      "score": "3-3"
      }
     ],
     "totalOdds": 1.86,
     "winChance": 48,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "multi",
@@ -1215,7 +1220,8 @@
       "approxOdds": true,
       "confidence": 70,
       "reason": "Birmingham v West Ham looks evenly matched, and big Championship games like this tend to stay tight.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-2"
      },
      {
       "eventId": "605eac3313b1367fa84ee7bddc2e4fce",
@@ -1232,7 +1238,8 @@
       "approxOdds": false,
       "confidence": 61,
       "reason": "Swansea are strong favourites at home, where their possession game suits them against a Preston side that rarely scores much.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-1"
      },
      {
       "eventId": "9789a7f8225a374b763c6b2b9c925168",
@@ -1249,7 +1256,8 @@
       "approxOdds": false,
       "confidence": 59,
       "reason": "This Severnside derby is usually a scrappy, physical game rather than a goal-fest.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-4"
      },
      {
       "eventId": "b857ec611e5bcede079ed808e01ddc22",
@@ -1266,7 +1274,8 @@
       "approxOdds": true,
       "confidence": 71,
       "reason": "The market has this evenly matched Emilia derby at around two and a half goals, so four or more is unlikely.",
-      "result": "pending"
+      "result": "lost",
+      "score": "4-1"
      },
      {
       "eventId": "89ba6600a4435ce9f3105249d817181f",
@@ -1283,7 +1292,8 @@
       "approxOdds": false,
       "confidence": 61,
       "reason": "Augsburg are at home to promoted Paderborn, who face a big step up in quality on the road.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-2"
      },
      {
       "eventId": "6a21bda9a4928a268d1cf1c325cc4c2e",
@@ -1300,10 +1310,233 @@
       "approxOdds": true,
       "confidence": 62,
       "reason": "Liverpool may be without Van Dijk at the back, so Spurs have a real chance to score. Liverpool should still find the net at Anfield.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      }
     ],
     "totalOdds": 10.02,
+    "winChance": 7,
+    "status": "lost"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-20",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "6fdd4538821eefca9fd66cd4626e5a69",
+      "sportKey": "soccer_turkey_super_league",
+      "league": "Turkey Super League",
+      "home": "Genclerbirligi SK",
+      "away": "Çorum FK",
+      "kickoff": "2026-12-20T10:30:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.29,
+      "approxOdds": true,
+      "confidence": 73,
+      "reason": "Two lower-table Turkish sides with modest attacks in an early kick-off point to three goals or fewer.",
+      "result": "pending"
+     },
+     {
+      "eventId": "26db0f34cd9185b4ee432fa46b96cbcb",
+      "sportKey": "soccer_spain_la_liga",
+      "league": "La Liga - Spain",
+      "home": "Celta Vigo",
+      "away": "Atlético Madrid",
+      "kickoff": "2026-12-20T15:15:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 2.5,
+      "label": "Under 2.5 goals",
+      "odds": 1.7,
+      "approxOdds": false,
+      "confidence": 56,
+      "reason": "Celta's attack is weakened without Aspas, and this fixture is often a tight game decided by one goal, so two goals or fewer is the likelier outcome.",
+      "result": "pending"
+     },
+     {
+      "eventId": "62a071dd8ec7c330800083b0cec9f74c",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Arsenal",
+      "away": "Manchester United",
+      "kickoff": "2026-12-20T16:30:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Arsenal to win",
+      "odds": 1.38,
+      "approxOdds": false,
+      "confidence": 70,
+      "reason": "Arsenal top the league by six points, and United sit 19th and are the only side without an away league win. Saka's absence is the one worry.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.03,
+    "winChance": 29,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "16216bdac1a1c190a7df9ec14209abf1",
+      "sportKey": "soccer_spl",
+      "league": "Premiership - Scotland",
+      "home": "Aberdeen",
+      "away": "Celtic",
+      "kickoff": "2026-12-20T12:00:00Z",
+      "market": "h2h",
+      "pick": "away",
+      "point": null,
+      "label": "Celtic to win",
+      "odds": 1.44,
+      "approxOdds": false,
+      "confidence": 65,
+      "reason": "Aberdeen have just two wins in six under new boss Mario Frick and a poor defensive record, and Celtic have won the last four meetings.",
+      "result": "pending"
+     },
+     {
+      "eventId": "e659a79df5633ddadf312a6330fbc67b",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Brighton and Hove Albion",
+      "away": "Ipswich Town",
+      "kickoff": "2026-12-20T14:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Brighton and Hove Albion to win",
+      "odds": 1.29,
+      "approxOdds": false,
+      "confidence": 73,
+      "reason": "Ipswich have struggled this season and Brighton are big favourites at the Amex, even without Dunk, Mitoma and Ferguson.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.86,
+    "winChance": 48,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [
+     {
+      "eventId": "cfd920b2d2ab74a4aca0d260556fd330",
+      "sportKey": "soccer_netherlands_eredivisie",
+      "league": "Dutch Eredivisie",
+      "home": "NEC Nijmegen",
+      "away": "ADO Den Haag",
+      "kickoff": "2026-12-20T11:15:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "NEC Nijmegen to win",
+      "odds": 1.46,
+      "approxOdds": false,
+      "confidence": 64,
+      "reason": "NEC have a much stronger squad than promoted ADO Den Haag and should control the game at home.",
+      "result": "pending"
+     },
+     {
+      "eventId": "b66543da02810bcf145615b084e14172",
+      "sportKey": "soccer_belgium_first_div",
+      "league": "Belgium First Div",
+      "home": "Standard Liege",
+      "away": "Anderlecht",
+      "kickoff": "2026-12-20T12:30:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.41,
+      "approxOdds": true,
+      "confidence": 67,
+      "reason": "Standard score little, and this classic is usually tense rather than a goal-fest, so three goals or fewer is likely.",
+      "result": "pending"
+     },
+     {
+      "eventId": "28bfbdee12aebdbb2d7447d3b355f1ef",
+      "sportKey": "soccer_spain_la_liga",
+      "league": "La Liga - Spain",
+      "home": "Rayo Vallecano",
+      "away": "Málaga",
+      "kickoff": "2026-12-20T13:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Rayo Vallecano to win",
+      "odds": 1.51,
+      "approxOdds": false,
+      "confidence": 62,
+      "reason": "Rayo are hard to beat in Vallecas, and newly promoted Málaga have struggled on the road against established La Liga sides.",
+      "result": "pending"
+     },
+     {
+      "eventId": "73ed939a2476928463f2dbd7c2d133b1",
+      "sportKey": "soccer_spl",
+      "league": "Premiership - Scotland",
+      "home": "Rangers",
+      "away": "Hearts",
+      "kickoff": "2026-12-20T14:30:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.6,
+      "approxOdds": false,
+      "confidence": 58,
+      "reason": "Rangers are without strikers Chermiti and Shankland, which lowers the scoring ceiling in a top-of-the-table game that may be cagey.",
+      "result": "pending"
+     },
+     {
+      "eventId": "bfcd460f28a448ec83a6fc205ec7164d",
+      "sportKey": "soccer_netherlands_eredivisie",
+      "league": "Dutch Eredivisie",
+      "home": "Go Ahead Eagles",
+      "away": "Ajax",
+      "kickoff": "2026-12-20T15:45:00Z",
+      "market": "h2h",
+      "pick": "away",
+      "point": null,
+      "label": "Ajax to win",
+      "odds": 1.5,
+      "approxOdds": false,
+      "confidence": 60,
+      "reason": "Ajax are in the title race and Go Ahead are 11th, though four draws in the last five meetings keep this below the market price.",
+      "result": "pending"
+     },
+     {
+      "eventId": "132facbf6ef2a7f8791d6a0b23353b2e",
+      "sportKey": "soccer_turkey_super_league",
+      "league": "Turkey Super League",
+      "home": "Besiktas JK",
+      "away": "Çaykur Rizespor",
+      "kickoff": "2026-12-20T16:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Besiktas JK to win",
+      "odds": 1.35,
+      "approxOdds": false,
+      "confidence": 69,
+      "reason": "Beşiktaş are unbeaten in their last seven league games and strong at home against a mid-table Rizespor side.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 10.07,
     "winChance": 7,
     "status": "pending"
    }
