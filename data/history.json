@@ -1343,7 +1343,8 @@
       "approxOdds": true,
       "confidence": 73,
       "reason": "Two lower-table Turkish sides with modest attacks in an early kick-off point to three goals or fewer.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "26db0f34cd9185b4ee432fa46b96cbcb",
@@ -1360,7 +1361,8 @@
       "approxOdds": false,
       "confidence": 56,
       "reason": "Celta's attack is weakened without Aspas, and this fixture is often a tight game decided by one goal, so two goals or fewer is the likelier outcome.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-2"
      },
      {
       "eventId": "62a071dd8ec7c330800083b0cec9f74c",
@@ -1377,12 +1379,13 @@
       "approxOdds": false,
       "confidence": 70,
       "reason": "Arsenal top the league by six points, and United sit 19th and are the only side without an away league win. Saka's absence is the one worry.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-2"
      }
     ],
     "totalOdds": 3.03,
     "winChance": 29,
-    "status": "pending"
+    "status": "won"
    },
    {
     "id": "double",
@@ -1404,7 +1407,8 @@
       "approxOdds": false,
       "confidence": 65,
       "reason": "Aberdeen have just two wins in six under new boss Mario Frick and a poor defensive record, and Celtic have won the last four meetings.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-3"
      },
      {
       "eventId": "e659a79df5633ddadf312a6330fbc67b",
@@ -1421,12 +1425,13 @@
       "approxOdds": false,
       "confidence": 73,
       "reason": "Ipswich have struggled this season and Brighton are big favourites at the Amex, even without Dunk, Mitoma and Ferguson.",
-      "result": "pending"
+      "result": "won",
+      "score": "4-0"
      }
     ],
     "totalOdds": 1.86,
     "winChance": 48,
-    "status": "pending"
+    "status": "won"
    },
    {
     "id": "multi",
@@ -1448,7 +1453,8 @@
       "approxOdds": false,
       "confidence": 64,
       "reason": "NEC have a much stronger squad than promoted ADO Den Haag and should control the game at home.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-0"
      },
      {
       "eventId": "b66543da02810bcf145615b084e14172",
@@ -1465,7 +1471,8 @@
       "approxOdds": true,
       "confidence": 67,
       "reason": "Standard score little, and this classic is usually tense rather than a goal-fest, so three goals or fewer is likely.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-2"
      },
      {
       "eventId": "28bfbdee12aebdbb2d7447d3b355f1ef",
@@ -1482,7 +1489,8 @@
       "approxOdds": false,
       "confidence": 62,
       "reason": "Rayo are hard to beat in Vallecas, and newly promoted Málaga have struggled on the road against established La Liga sides.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-2"
      },
      {
       "eventId": "73ed939a2476928463f2dbd7c2d133b1",
@@ -1499,7 +1507,8 @@
       "approxOdds": false,
       "confidence": 58,
       "reason": "Rangers are without strikers Chermiti and Shankland, which lowers the scoring ceiling in a top-of-the-table game that may be cagey.",
-      "result": "pending"
+      "result": "lost",
+      "score": "4-1"
      },
      {
       "eventId": "bfcd460f28a448ec83a6fc205ec7164d",
@@ -1516,7 +1525,8 @@
       "approxOdds": false,
       "confidence": 60,
       "reason": "Ajax are in the title race and Go Ahead are 11th, though four draws in the last five meetings keep this below the market price.",
-      "result": "pending"
+      "result": "lost",
+      "score": "0-0"
      },
      {
       "eventId": "132facbf6ef2a7f8791d6a0b23353b2e",
@@ -1533,11 +1543,114 @@
       "approxOdds": false,
       "confidence": 69,
       "reason": "Beşiktaş are unbeaten in their last seven league games and strong at home against a mid-table Rizespor side.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-0"
      }
     ],
     "totalOdds": 10.07,
     "winChance": 7,
+    "status": "lost"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-21",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "757d17128db67ba3b3eb351149229ff8",
+      "sportKey": "soccer_spain_la_liga",
+      "league": "La Liga - Spain",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis",
+      "kickoff": "2026-12-21T20:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.46,
+      "approxOdds": true,
+      "confidence": 64,
+      "reason": "San Mamés games are usually tight and physical. Athletic's solid home defence makes a goal-fest less likely than a 2-1 or 1-1 type of result.",
+      "result": "pending"
+     },
+     {
+      "eventId": "99bda48fd8bed04e7157ac15a1b50a9a",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Chelsea",
+      "away": "Aston Villa",
+      "kickoff": "2026-12-21T20:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.57,
+      "approxOdds": false,
+      "confidence": 60,
+      "reason": "Only one point separates these two in the table, and that kind of top-half meeting tends to be cagey. A 2-1 type of score, as the previews expect, stays under four goals.",
+      "result": "pending"
+     },
+     {
+      "eventId": "31348cffd76312794d62f735906f8617",
+      "sportKey": "soccer_portugal_primeira_liga",
+      "league": "Primeira Liga - Portugal",
+      "home": "Famalicão",
+      "away": "FC Porto",
+      "kickoff": "2026-12-21T20:45:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.34,
+      "approxOdds": true,
+      "confidence": 71,
+      "reason": "The projected total is about 2.5 goals, and Porto usually control games without conceding much. That points to three goals or fewer.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.07,
+    "winChance": 28,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "99bda48fd8bed04e7157ac15a1b50a9a",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Chelsea",
+      "away": "Aston Villa",
+      "kickoff": "2026-12-21T20:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Chelsea to win",
+      "odds": 2.0,
+      "approxOdds": false,
+      "confidence": 48,
+      "reason": "Chelsea are at home at Stamford Bridge against a Villa side level with them on form. Previews lean towards a narrow home win.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 2.0,
+    "winChance": 48,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
     "status": "pending"
    }
   ]
