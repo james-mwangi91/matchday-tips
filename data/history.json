@@ -1576,7 +1576,8 @@
       "approxOdds": true,
       "confidence": 64,
       "reason": "San Mamés games are usually tight and physical. Athletic's solid home defence makes a goal-fest less likely than a 2-1 or 1-1 type of result.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "99bda48fd8bed04e7157ac15a1b50a9a",
@@ -1593,7 +1594,8 @@
       "approxOdds": false,
       "confidence": 60,
       "reason": "Only one point separates these two in the table, and that kind of top-half meeting tends to be cagey. A 2-1 type of score, as the previews expect, stays under four goals.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-2"
      },
      {
       "eventId": "31348cffd76312794d62f735906f8617",
@@ -1610,12 +1612,13 @@
       "approxOdds": true,
       "confidence": 71,
       "reason": "The projected total is about 2.5 goals, and Porto usually control games without conceding much. That points to three goals or fewer.",
-      "result": "pending"
+      "result": "lost",
+      "score": "3-4"
      }
     ],
     "totalOdds": 3.07,
     "winChance": 28,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "double",
@@ -1637,11 +1640,44 @@
       "approxOdds": false,
       "confidence": 48,
       "reason": "Chelsea are at home at Stamford Bridge against a Villa side level with them on form. Previews lean towards a narrow home win.",
-      "result": "pending"
+      "result": "lost",
+      "score": "0-2"
      }
     ],
     "totalOdds": 2.0,
     "winChance": 48,
+    "status": "lost"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
+    "status": "none"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-22",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
     "status": "pending"
    },
    {
