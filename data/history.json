@@ -1690,5 +1690,37 @@
     "status": "pending"
    }
   ]
+ },
+ {
+  "date": "2026-12-23",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
+    "status": "pending"
+   }
+  ]
  }
 ]
