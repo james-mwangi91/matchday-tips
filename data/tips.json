@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "timezone": "Africa/Nairobi",
-  "generatedAt": "2026-12-23T09:57:24Z",
+  "generatedAt": "2026-12-24T10:20:45Z",
   "aiReviewed": false,
   "fixturesScanned": 0,
   "slips": [
@@ -54,6 +54,38 @@
     "legsLost": 25
   },
   "recent": [
+    {
+      "date": "2026-12-23",
+      "slips": [
+        {
+          "id": "safe",
+          "title": "Safe Picks",
+          "subtitle": "3-5 games · total odds 3-5",
+          "legs": [],
+          "totalOdds": null,
+          "winChance": null,
+          "status": "pending"
+        },
+        {
+          "id": "double",
+          "title": "2 Odds",
+          "subtitle": "1-2 games · total odds about 2",
+          "legs": [],
+          "totalOdds": null,
+          "winChance": null,
+          "status": "pending"
+        },
+        {
+          "id": "multi",
+          "title": "Multibet",
+          "subtitle": "5-7 games · total odds 10-20",
+          "legs": [],
+          "totalOdds": null,
+          "winChance": null,
+          "status": "pending"
+        }
+      ]
+    },
     {
       "date": "2026-12-22",
       "slips": [
@@ -1103,38 +1135,6 @@
           "totalOdds": 10.46,
           "winChance": 7,
           "status": "lost"
-        }
-      ]
-    },
-    {
-      "date": "2026-12-16",
-      "slips": [
-        {
-          "id": "safe",
-          "title": "Safe Picks",
-          "subtitle": "3-5 games · total odds 3-5",
-          "legs": [],
-          "totalOdds": null,
-          "winChance": null,
-          "status": "none"
-        },
-        {
-          "id": "double",
-          "title": "2 Odds",
-          "subtitle": "1-2 games · total odds about 2",
-          "legs": [],
-          "totalOdds": null,
-          "winChance": null,
-          "status": "none"
-        },
-        {
-          "id": "multi",
-          "title": "Multibet",
-          "subtitle": "5-7 games · total odds 10-20",
-          "legs": [],
-          "totalOdds": null,
-          "winChance": null,
-          "status": "none"
         }
       ]
     }
