@@ -1786,5 +1786,193 @@
     "status": "pending"
    }
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "9b2b8f1670af8c1e03edf1e9f5e2e2f7",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "kickoff": "2026-12-26T12:30:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.35,
+      "approxOdds": true,
+      "confidence": 72,
+      "reason": "Previews expect a cagey, low-scoring game between two evenly matched sides. That makes four or more goals unlikely.",
+      "result": "pending"
+     },
+     {
+      "eventId": "680ffa7384c1137e4ff2049506e55af2",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Hull City",
+      "away": "Liverpool",
+      "kickoff": "2026-12-26T17:30:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.75,
+      "approxOdds": false,
+      "confidence": 56,
+      "reason": "Hull are set to miss striker Oli McBurnie, and Liverpool are without Hugo Ekitike. With both attacks weakened, three goals or fewer is the likelier outcome.",
+      "result": "pending"
+     },
+     {
+      "eventId": "f5d0874606c7b1c0bcdac98381ad518c",
+      "sportKey": "soccer_spl",
+      "league": "Premiership - Scotland",
+      "home": "Kilmarnock",
+      "away": "Rangers",
+      "kickoff": "2026-12-26T17:45:00Z",
+      "market": "h2h",
+      "pick": "away",
+      "point": null,
+      "label": "Rangers to win",
+      "odds": 1.29,
+      "approxOdds": false,
+      "confidence": 73,
+      "reason": "Rangers are top and have won their last five league games. Kilmarnock are bottom with the second-worst home record in the league.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.05,
+    "winChance": 29,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "7064340b123ba9c9621fc6e531258efa",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Everton",
+      "away": "Sunderland",
+      "kickoff": "2026-12-26T15:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Everton to win",
+      "odds": 1.92,
+      "approxOdds": false,
+      "confidence": 50,
+      "reason": "Sunderland have five defeats and two draws from a run of seven away games. Everton lost last time out, but this is a good chance to respond at home.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.92,
+    "winChance": 50,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [
+     {
+      "eventId": "4ef09d78018f0bcc1c0d7365760e00a8",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Sheffield United",
+      "away": "Middlesbrough",
+      "kickoff": "2026-12-26T12:30:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.32,
+      "approxOdds": true,
+      "confidence": 72,
+      "reason": "Leaders Middlesbrough beat Portsmouth just 1-0 recently, and Sheffield United have several players injured. Three goals or fewer looks the likelier result.",
+      "result": "pending"
+     },
+     {
+      "eventId": "79dcbbbd67ed17ef1ca23339107867dc",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Preston North End",
+      "away": "Derby County",
+      "kickoff": "2026-12-26T15:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.26,
+      "approxOdds": true,
+      "confidence": 76,
+      "reason": "Preston's 11 home league games have brought them just 10 goals, and Derby have only nine away. Four or more goals here would be a surprise.",
+      "result": "pending"
+     },
+     {
+      "eventId": "e2a2fa09d2bd02cdc67c863c701b4d39",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Fulham",
+      "away": "Brighton and Hove Albion",
+      "kickoff": "2026-12-26T15:00:00Z",
+      "market": "h2h",
+      "pick": "away",
+      "point": null,
+      "label": "Brighton and Hove Albion to win",
+      "odds": 1.82,
+      "approxOdds": false,
+      "confidence": 53,
+      "reason": "Brighton are third in the table and beat Ipswich 4-0 last weekend. Fulham are 17th and short of confidence.",
+      "result": "pending"
+     },
+     {
+      "eventId": "3b30b37910c1a84cb509453cb81d898d",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Stoke City",
+      "away": "Wrexham AFC",
+      "kickoff": "2026-12-26T15:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Stoke City to win",
+      "odds": 2.18,
+      "approxOdds": false,
+      "confidence": 44,
+      "reason": "Stoke are fourth with 13 wins from 22 league games. Wrexham beat QPR last time but have struggled for goals away.",
+      "result": "pending"
+     },
+     {
+      "eventId": "ea74062cacb8d0c5b9267b578f2c63db",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "kickoff": "2026-12-26T20:00:00Z",
+      "market": "btts",
+      "pick": "yes",
+      "point": null,
+      "label": "Both teams to score",
+      "odds": 1.53,
+      "approxOdds": true,
+      "confidence": 62,
+      "reason": "Newcastle put four past Brentford recently, while City conceded in their 2-1 win over Hull. Both sides look capable of scoring.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 10.1,
+    "winChance": 8,
+    "status": "pending"
+   }
+  ]
  }
 ]
