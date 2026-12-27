@@ -1669,7 +1669,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "double",
@@ -1678,7 +1678,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "multi",
@@ -1687,7 +1687,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    }
   ]
  },
@@ -1701,7 +1701,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "double",
@@ -1710,7 +1710,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "multi",
@@ -1719,7 +1719,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    }
   ]
  },
@@ -1733,7 +1733,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "double",
@@ -1742,7 +1742,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "multi",
@@ -1751,7 +1751,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    }
   ]
  },
@@ -1765,7 +1765,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "double",
@@ -1774,7 +1774,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    },
    {
     "id": "multi",
@@ -1783,7 +1783,7 @@
     "legs": [],
     "totalOdds": null,
     "winChance": null,
-    "status": "pending"
+    "status": "none"
    }
   ]
  },
@@ -1810,7 +1810,8 @@
       "approxOdds": true,
       "confidence": 72,
       "reason": "Previews expect a cagey, low-scoring game between two evenly matched sides. That makes four or more goals unlikely.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-0"
      },
      {
       "eventId": "680ffa7384c1137e4ff2049506e55af2",
@@ -1827,7 +1828,8 @@
       "approxOdds": false,
       "confidence": 56,
       "reason": "Hull are set to miss striker Oli McBurnie, and Liverpool are without Hugo Ekitike. With both attacks weakened, three goals or fewer is the likelier outcome.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      },
      {
       "eventId": "f5d0874606c7b1c0bcdac98381ad518c",
@@ -1844,12 +1846,13 @@
       "approxOdds": false,
       "confidence": 73,
       "reason": "Rangers are top and have won their last five league games. Kilmarnock are bottom with the second-worst home record in the league.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-4"
      }
     ],
     "totalOdds": 3.05,
     "winChance": 29,
-    "status": "pending"
+    "status": "won"
    },
    {
     "id": "double",
@@ -1871,12 +1874,13 @@
       "approxOdds": false,
       "confidence": 50,
       "reason": "Sunderland have five defeats and two draws from a run of seven away games. Everton lost last time out, but this is a good chance to respond at home.",
-      "result": "pending"
+      "result": "lost",
+      "score": "0-2"
      }
     ],
     "totalOdds": 1.92,
     "winChance": 50,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "multi",
@@ -1898,7 +1902,8 @@
       "approxOdds": true,
       "confidence": 72,
       "reason": "Leaders Middlesbrough beat Portsmouth just 1-0 recently, and Sheffield United have several players injured. Three goals or fewer looks the likelier result.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-0"
      },
      {
       "eventId": "79dcbbbd67ed17ef1ca23339107867dc",
@@ -1915,7 +1920,8 @@
       "approxOdds": true,
       "confidence": 76,
       "reason": "Preston's 11 home league games have brought them just 10 goals, and Derby have only nine away. Four or more goals here would be a surprise.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      },
      {
       "eventId": "e2a2fa09d2bd02cdc67c863c701b4d39",
@@ -1932,7 +1938,8 @@
       "approxOdds": false,
       "confidence": 53,
       "reason": "Brighton are third in the table and beat Ipswich 4-0 last weekend. Fulham are 17th and short of confidence.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-4"
      },
      {
       "eventId": "3b30b37910c1a84cb509453cb81d898d",
@@ -1949,7 +1956,8 @@
       "approxOdds": false,
       "confidence": 44,
       "reason": "Stoke are fourth with 13 wins from 22 league games. Wrexham beat QPR last time but have struggled for goals away.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-2"
      },
      {
       "eventId": "ea74062cacb8d0c5b9267b578f2c63db",
@@ -1966,11 +1974,200 @@
       "approxOdds": true,
       "confidence": 62,
       "reason": "Newcastle put four past Brentford recently, while City conceded in their 2-1 win over Hull. Both sides look capable of scoring.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-2"
      }
     ],
     "totalOdds": 10.1,
     "winChance": 8,
+    "status": "lost"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-27",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "ad4f1f78f5241039e680fcc2104ac48d",
+      "sportKey": "soccer_spl",
+      "league": "Premiership - Scotland",
+      "home": "Hearts",
+      "away": "Hibernian",
+      "kickoff": "2026-12-27T12:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Hearts to win",
+      "odds": 1.56,
+      "approxOdds": false,
+      "confidence": 60,
+      "reason": "Hearts are third and at home, while Hibs are tenth and without a win in three. Hearts will want to respond after losing 4-1 at Rangers.",
+      "result": "pending"
+     },
+     {
+      "eventId": "5b74cd66d034e40568553b0e702b69f1",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Manchester United",
+      "away": "Nottingham Forest",
+      "kickoff": "2026-12-27T16:30:00Z",
+      "market": "btts",
+      "pick": "yes",
+      "point": null,
+      "label": "Both teams to score",
+      "odds": 1.61,
+      "approxOdds": true,
+      "confidence": 59,
+      "reason": "Bottom side United have a depleted defence but need to attack in a game they badly need to win. Forest are unbeaten in five and can score at Old Trafford too.",
+      "result": "pending"
+     },
+     {
+      "eventId": "8e03f0fcdadeb3b84faedaf069b4bad5",
+      "sportKey": "soccer_belgium_first_div",
+      "league": "Belgium First Div",
+      "home": "Gent",
+      "away": "Royal Antwerp",
+      "kickoff": "2026-12-27T17:30:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.2,
+      "approxOdds": true,
+      "confidence": 78,
+      "reason": "Antwerp are near the bottom and badly need points, so they cannot just sit back. Gent are favourites to score at home, which makes two goals a fair expectation.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.01,
+    "winChance": 28,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "054964c59ca26de663dc123ca3d6f0c5",
+      "sportKey": "soccer_portugal_primeira_liga",
+      "league": "Primeira Liga - Portugal",
+      "home": "Santa Clara",
+      "away": "CF Estrela",
+      "kickoff": "2026-12-27T15:30:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Santa Clara to win",
+      "odds": 1.89,
+      "approxOdds": false,
+      "confidence": 50,
+      "reason": "Santa Clara are 4th with 26 points, 11 more than 14th-placed Estrela. They are also unbeaten in their last four home league games against them.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.89,
+    "winChance": 50,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [
+     {
+      "eventId": "006f403d9c9e9fa3b26adeff75ad3051",
+      "sportKey": "soccer_belgium_first_div",
+      "league": "Belgium First Div",
+      "home": "Anderlecht",
+      "away": "Sint Truiden",
+      "kickoff": "2026-12-27T12:30:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Anderlecht to win",
+      "odds": 1.81,
+      "approxOdds": false,
+      "confidence": 51,
+      "reason": "Anderlecht are at home, and the Sint-Truiden coach himself has praised how well their whole team is working. It should still be a close game.",
+      "result": "pending"
+     },
+     {
+      "eventId": "35e5fdddd98872b3c4efe4a58ce46563",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Coventry City",
+      "away": "Chelsea",
+      "kickoff": "2026-12-27T14:00:00Z",
+      "market": "h2h",
+      "pick": "away",
+      "point": null,
+      "label": "Chelsea to win",
+      "odds": 1.64,
+      "approxOdds": false,
+      "confidence": 57,
+      "reason": "Coventry have lost three of their last five and are missing Taiwo Awoniyi through injury. Chelsea's own form is patchy, but they are seven points better off.",
+      "result": "pending"
+     },
+     {
+      "eventId": "ef33d9bf7ff5f3c06cca2b6781dd096d",
+      "sportKey": "soccer_belgium_first_div",
+      "league": "Belgium First Div",
+      "home": "Genk",
+      "away": "Lommel SK",
+      "kickoff": "2026-12-27T15:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Genk to win",
+      "odds": 1.34,
+      "approxOdds": false,
+      "confidence": 70,
+      "reason": "Lommel are without a win in five games. Genk are at home and come in off a 3-2 win at Charleroi.",
+      "result": "pending"
+     },
+     {
+      "eventId": "2ee851b5ebd78b657ea5a33c4b05dfdc",
+      "sportKey": "soccer_belgium_first_div",
+      "league": "Belgium First Div",
+      "home": "KV Mechelen",
+      "away": "SV Zulte-Waregem",
+      "kickoff": "2026-12-27T18:15:00Z",
+      "market": "h2h",
+      "pick": "away",
+      "point": null,
+      "label": "SV Zulte-Waregem to win",
+      "odds": 2.27,
+      "approxOdds": false,
+      "confidence": 42,
+      "reason": "Mechelen have taken one point from the last 15 and sit 16th. Zulte Waregem are 8th, and striker Ementa has four assists in his last two league games.",
+      "result": "pending"
+     },
+     {
+      "eventId": "66cb0f1b125af7ca4659af3183762b24",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "kickoff": "2026-12-27T19:00:00Z",
+      "market": "h2h",
+      "pick": "away",
+      "point": null,
+      "label": "Arsenal to win",
+      "odds": 1.39,
+      "approxOdds": false,
+      "confidence": 69,
+      "reason": "Arsenal are six points clear at the top, while Palace sit 18th and are without Mateta, Sarr and Mitchell. Arsenal miss Saka but have the stronger squad.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 12.55,
+    "winChance": 6,
     "status": "pending"
    }
   ]
