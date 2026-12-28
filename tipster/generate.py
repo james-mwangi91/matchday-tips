@@ -177,11 +177,12 @@ def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: da
     """Odds for every game in the window. With max_leagues / enough, stops after
     that many leagues with games, or once that many games are found."""
     events = []
-    charged = 0
+    charged = checked = 0
     window = {"commenceTimeFrom": iso(start), "commenceTimeTo": iso(end)}
     for lg in leagues:
         if (max_leagues is not None and charged >= max_leagues) or (enough is not None and len(events) >= enough):
             break
+        checked += 1
         try:
             if not api.get(f"/sports/{lg['key']}/events", **window):  # free: skip empty leagues
                 continue
@@ -195,6 +196,7 @@ def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: da
         for ev in odds:
             ev["league"] = lg["title"]
             events.append(ev)
+    print(f"Checked {checked} of {len(leagues)} leagues in season: {', '.join(lg['key'][7:] for lg in leagues)}")
     return events
 
 
@@ -825,7 +827,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(events)} fixtures, {len(candidates)} candidate selections.")
 
     review = claude_review(candidates, local_today.strftime("%A %d %B %Y")) if candidates else {}
-    slips = build_slips(score_candidates(candidates, review))
+    scored = score_candidates(candidates, review)
+    if len(events) < ENOUGH_FIXTURES:  # few enough to show in the log
+        for c in candidates:
+            mine = next((x for x in scored if x["id"] == c["id"]), None)
+            print(f"  {c['home']} v {c['away']} | {c['label']} | {c['odds']} | market {c['market_prob']:.0%} | "
+                  + (f"used at {mine['prob']:.0%}" if mine else "not backed"))
+    slips = build_slips(scored)
 
     history = [d for d in history if d["date"] != date_key]
     history.append({"date": date_key, "slips": slips})
