@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.matchdaytips.app.data.Day
 import com.matchdaytips.app.data.Record
 
-private val SLIPS = listOf("safe" to "Safe", "double" to "2 Odds", "multi" to "Multi")
+private val SLIPS = listOf("banker" to "Banker", "safe" to "Safe", "double" to "2 Odds", "multi" to "Multi")
 
 fun LazyListScope.resultsContent(record: Record?, recent: List<Day>) {
     item {

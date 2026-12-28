@@ -1,9 +1,10 @@
 # Matchday Tips (Android)
 
-An Android app that shows AI-picked football tips for the day, in three slips:
+An Android app that shows AI-picked football tips for the day, in four slips:
 
 | Tab | Games | Total odds |
 |---|---|---|
+| **Banker of the Day** | 1 | about 1.35 |
 | **Safe** | 3–5 | 3–5 |
 | **2 Odds** | 1–2 | about 2 |
 | **Multi** | 5–7 | 10–20 |
@@ -122,6 +123,7 @@ change that URL and rebuild.
 Replayed on 220 match days since July 2023, using bookmaker probabilities only, the slip rules got
 **72% of single picks** right. Whole slips still won at about the rate their odds imply:
 Safe 28%, 2 Odds 55%, Multibet 7%.
+The Banker (one pick at 1.32–1.42) won about 72% over 1,428 match days since July 2019.
 
 No model can make accumulators win most of the time. Each extra game multiplies the risk:
 four 80% picks together win only about 41% of the time. The app shows a **win chance** for each

@@ -19,6 +19,7 @@ val TextHi = Color(0xFFF1F7F3)
 val Muted = Color(0xFF8A9E95)
 
 val Brand = Color(0xFF19C37D)
+val BankerColor = Color(0xFFB794FF)
 val SafeColor = Color(0xFF19C37D)
 val DoubleColor = Color(0xFF3BA4FF)
 val MultiColor = Color(0xFFF5B941)
@@ -28,6 +29,7 @@ val Win = Color(0xFF19C37D)
 val Loss = Color(0xFFFF4D5E)
 
 fun slipColor(id: String) = when (id) {
+    "banker" -> BankerColor
     "safe" -> SafeColor
     "double" -> DoubleColor
     "multi" -> MultiColor

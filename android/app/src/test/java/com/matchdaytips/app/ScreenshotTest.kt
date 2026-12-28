@@ -53,6 +53,14 @@ class ScreenshotTest {
     @Config(qualifiers = "w400dp-h2400dp-xxhdpi")
     @Test fun tipsSafeFullPage() = shot("6_tips_safe_full_page")
 
+    @Test fun tipsBanker() = shot("8_tips_banker", slip = "banker", expand = true)
+
+    @Config(qualifiers = "w320dp-h700dp-xhdpi")
+    @Test fun tipsSmallPhone() = shot("9_tips_small_phone")
+
+    @Config(qualifiers = "w320dp-h700dp-xhdpi")
+    @Test fun resultsSmallPhone() = shot("10_results_small_phone", tab = 2)
+
     @Config(qualifiers = "w400dp-h2400dp-xxhdpi")
     @Test fun watchFullPage() = shot("7_watch_full_page", tab = 1)
 }

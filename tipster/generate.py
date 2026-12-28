@@ -8,8 +8,9 @@ earlier days, so the schedule can try several times without changing the slips:
   2. Pulls today's fixtures and bookmaker odds from The Odds API.
   3. Asks Claude (with web search for team news and form) to review the
      candidate selections and estimate how likely each one is to win.
-  4. Builds three slips with the highest combined win chance that fit the
+  4. Builds four slips with the highest combined win chance that fit the
      odds targets:
+        banker - the single safest pick at odds of about 1.35
         safe   - 3-5 games, total odds 3-5
         double - 1-2 games, total odds about 2
         multi  - 5-7 games, total odds 10-20
@@ -106,6 +107,15 @@ WATCH_LEAGUES = ["soccer_uefa_champs_league", "soccer_epl"]
 # single picks right against 66% for the previous ones, at the same total odds.
 # Whole slips won about as often as before. Looser limits are for days with few games. "include" reserves a place for a market when it fits.
 SLIP_SPECS = [
+    {
+        # On 1,428 match days from July 2019 the safest pick at 1.32-1.42 won about 72%.
+        # It is chosen on its own and may also be on another slip.
+        "id": "banker",
+        "title": "Banker of the Day",
+        "subtitle": "1 game · odds about 1.35",
+        "min_odds": 1.25, "max_odds": 1.5, "include": [], "shares_games": True,
+        "limits": [(1, 1, 1.32, 1.42), (1, 1, 1.25, 1.5)],
+    },
     {
         "id": "safe",
         "title": "Safe Picks",
@@ -664,7 +674,8 @@ def build_slips(pool: list[dict]) -> list[dict]:
                 "legs": [], "totalOdds": None, "winChance": None, "status": "pending"}
         if legs:
             legs.sort(key=lambda c: c["kickoff"])
-            used |= {c["event_id"] for c in legs}
+            if not spec.get("shares_games"):
+                used |= {c["event_id"] for c in legs}
             slip["totalOdds"] = round(math.prod(c["odds"] for c in legs), 2)
             slip["winChance"] = round(math.prod(c["prob"] for c in legs) * 100)
             slip["legs"] = [{
@@ -750,15 +761,15 @@ def settle(api: OddsApi | None, history: list[dict], now: datetime) -> None:
 def track_record(history: list[dict], days: int = 30) -> dict:
     record = {"days": days, "slips": {}, "legsWon": 0, "legsLost": 0}
     for day in history[-days:]:
+        picks = {}  # a pick on several slips counts once
         for slip in day["slips"]:
             r = record["slips"].setdefault(slip["id"], {"won": 0, "lost": 0})
             if slip["status"] in ("won", "lost"):
                 r[slip["status"]] += 1
             for leg in slip["legs"]:
-                if leg["result"] == "won":
-                    record["legsWon"] += 1
-                elif leg["result"] == "lost":
-                    record["legsLost"] += 1
+                picks[leg["eventId"], leg["market"], leg["pick"], leg["point"]] = leg["result"]
+        record["legsWon"] += sum(r == "won" for r in picks.values())
+        record["legsLost"] += sum(r == "lost" for r in picks.values())
     return record
 
 

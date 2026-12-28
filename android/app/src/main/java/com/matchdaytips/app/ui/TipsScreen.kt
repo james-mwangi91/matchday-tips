@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -63,6 +64,9 @@ fun LazyListScope.tipsContent(
     expandAll: Boolean = false,
 ) {
     item { Hero(tips) }
+    tips.slips.firstOrNull { it.id == "banker" }?.let { banker ->
+        item { BankerCard(banker, selected == "banker") { onSelect("banker") } }
+    }
     item { SlipSelector(tips.slips, selected, onSelect) }
     item {
         val slip = tips.slips.firstOrNull { it.id == selected }
@@ -110,6 +114,52 @@ private fun Hero(tips: Tips) {
                 "${tips.fixturesScanned} fixtures checked for team news, form and odds",
                 color = Muted, fontSize = 13.sp,
             )
+        }
+    }
+}
+
+/** The day's single safest pick, above the three slips. Tap to open its ticket. */
+@Composable
+private fun BankerCard(slip: Slip, selected: Boolean, onSelect: () -> Unit) {
+    val color = slipColor("banker")
+    val leg = slip.legs.firstOrNull()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Brush.horizontalGradient(listOf(color.copy(alpha = if (selected) 0.26f else 0.16f), Surface1)))
+            .border(if (selected) 1.5.dp else 1.dp, if (selected) color else color.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+            .clickable(onClick = onSelect)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(38.dp).clip(CircleShape).background(color.copy(alpha = 0.2f)),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.Star, null, tint = color, modifier = Modifier.size(22.dp)) }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(slip.title, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(
+                leg?.label ?: "No banker today",
+                fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            leg?.let {
+                Text(
+                    "${it.home} vs ${it.away}",
+                    color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        leg?.let {
+            Spacer(Modifier.width(10.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    (if (it.approxOdds) "~" else "") + odds(it.odds),
+                    fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
+                )
+                Text("${it.confidence}% chance", color = Muted, fontSize = 11.sp)
+            }
         }
     }
 }
