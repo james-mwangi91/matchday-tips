@@ -961,5 +961,167 @@
         }
       ]
     }
+  ],
+  "upcoming": [
+    {
+      "eventId": "7b8e9fbe2e01f6d226912da50200056b",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton and Hove Albion",
+      "kickoff": "2026-12-29T19:30:00Z"
+    },
+    {
+      "eventId": "11f8dde7b5944d106be79aee8c88f4db",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "kickoff": "2026-12-29T19:30:00Z"
+    },
+    {
+      "eventId": "bcbe960e6a5b39536305f784e72be6c9",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Everton",
+      "away": "Manchester City",
+      "kickoff": "2026-12-29T20:15:00Z"
+    },
+    {
+      "eventId": "dd26c58d8d16d61459d2f466db206ed5",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Fulham",
+      "away": "Arsenal",
+      "kickoff": "2026-12-30T19:30:00Z"
+    },
+    {
+      "eventId": "614e16c3fea8e90c03ccb61f5f66eea7",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Crystal Palace",
+      "away": "Bournemouth",
+      "kickoff": "2026-12-30T19:30:00Z"
+    },
+    {
+      "eventId": "59173e89b34c91bdb63264dfe7bc8d44",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Coventry City",
+      "away": "Brentford",
+      "kickoff": "2026-12-30T19:30:00Z"
+    },
+    {
+      "eventId": "f75d58e41afc77de7f5e1fbf892a579d",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Manchester United",
+      "away": "Sunderland",
+      "kickoff": "2026-12-30T19:30:00Z"
+    },
+    {
+      "eventId": "7173e037440dfe4d2677523af25d7a9c",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Newcastle United",
+      "away": "Nottingham Forest",
+      "kickoff": "2026-12-30T19:30:00Z"
+    },
+    {
+      "eventId": "3a22512dccf13c475e6592e80fc898e3",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Aston Villa",
+      "away": "Liverpool",
+      "kickoff": "2026-12-30T20:15:00Z"
+    },
+    {
+      "eventId": "9c2249676e25040a6e28e430b8067ed3",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Ipswich Town",
+      "away": "Chelsea",
+      "kickoff": "2026-12-30T20:15:00Z"
+    },
+    {
+      "eventId": "13207f9928ae7f8b9c7649a7cd22d9db",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Leeds United",
+      "away": "Everton",
+      "kickoff": "2027-01-01T20:00:00Z"
+    },
+    {
+      "eventId": "463e4b62d1ce56e5db8c960ad4543782",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Brighton and Hove Albion",
+      "away": "Manchester United",
+      "kickoff": "2027-01-02T12:30:00Z"
+    },
+    {
+      "eventId": "b8a1f873d3951ef7d81eac51e422e5e3",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Arsenal",
+      "away": "Ipswich Town",
+      "kickoff": "2027-01-02T15:00:00Z"
+    },
+    {
+      "eventId": "65fb374c9824e5fc73c075002d5bf2d9",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Brentford",
+      "away": "Crystal Palace",
+      "kickoff": "2027-01-02T15:00:00Z"
+    },
+    {
+      "eventId": "0adfaae378e6b3c226a470a9b771409e",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Liverpool",
+      "away": "Coventry City",
+      "kickoff": "2027-01-02T15:00:00Z"
+    },
+    {
+      "eventId": "cada5c8a52a62c6c13d3afe23ca1b4c5",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Nottingham Forest",
+      "away": "Fulham",
+      "kickoff": "2027-01-02T15:00:00Z"
+    },
+    {
+      "eventId": "ffc65ae8ead9100f9beb4b2f1733b70f",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Sunderland",
+      "away": "Hull City",
+      "kickoff": "2027-01-02T15:00:00Z"
+    },
+    {
+      "eventId": "abc1f8407d11fdad443f46c5e26ae3ed",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Bournemouth",
+      "away": "Aston Villa",
+      "kickoff": "2027-01-02T17:30:00Z"
+    },
+    {
+      "eventId": "6776264263d5e568f589adf3611aea7b",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Chelsea",
+      "away": "Newcastle United",
+      "kickoff": "2027-01-03T14:00:00Z"
+    },
+    {
+      "eventId": "71ae98755d91051c7f0644ef3f811520",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Manchester City",
+      "away": "Tottenham Hotspur",
+      "kickoff": "2027-01-03T16:30:00Z"
+    }
   ]
 }
