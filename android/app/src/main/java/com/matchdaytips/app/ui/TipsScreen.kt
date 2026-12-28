@@ -142,7 +142,8 @@ private fun BankerCard(slip: Slip, selected: Boolean, onSelect: () -> Unit) {
             Text(slip.title, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(
                 leg?.label ?: "No banker today",
-                fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 20.sp,
+                maxLines = 3, overflow = TextOverflow.Ellipsis,
             )
             leg?.let {
                 Text(

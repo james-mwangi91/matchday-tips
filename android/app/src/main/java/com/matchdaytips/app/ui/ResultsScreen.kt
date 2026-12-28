@@ -2,7 +2,6 @@ package com.matchdaytips.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,15 +55,15 @@ private fun RecordCard(record: Record?) {
             .border(1.dp, Line, RoundedCornerShape(24.dp))
             .padding(20.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth()) {
             SLIPS.forEach { (id, title) ->
                 val r = record?.slips?.get(id)
                 val played = (r?.won ?: 0) + (r?.lost ?: 0)
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     WinRateRing(if (played == 0) null else r!!.won * 100 / played, slipColor(id))
                     Spacer(Modifier.height(8.dp))
                     Text(title, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Text(if (played == 0) "no slips yet" else "${r!!.won} of $played won", color = Muted, fontSize = 11.sp)
+                    Text(if (played == 0) "none yet" else "${r!!.won}/$played won", color = Muted, fontSize = 11.sp)
                 }
             }
         }
@@ -86,16 +85,16 @@ private fun RecordCard(record: Record?) {
 
 @Composable
 private fun WinRateRing(percent: Int?, color: androidx.compose.ui.graphics.Color) {
-    Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(54.dp), contentAlignment = Alignment.Center) {
         androidx.compose.material3.CircularProgressIndicator(
             progress = { (percent ?: 0) / 100f },
-            modifier = Modifier.size(64.dp),
+            modifier = Modifier.size(54.dp),
             color = color,
             trackColor = color.copy(alpha = 0.15f),
             strokeWidth = 5.dp,
             strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
         )
-        Text(percent?.let { "$it%" } ?: "–", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        Text(percent?.let { "$it%" } ?: "–", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     }
 }
 
