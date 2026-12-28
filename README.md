@@ -31,6 +31,8 @@ The app holds no API keys. It just reads `data/tips.json` and `data/config.json`
 **Markets**: match winner, double chance, Over/Under 1.5, 2.5 and 3.5, and GG/NG (both teams
 to score). Prices marked "~" in the app are estimates; the free odds feed only carries match
 winner and Over/Under 2.5.
+The Multibet keeps a place for one GG and one Over 2.5 pick; 2 Odds uses one of them when it costs
+almost no win chance.
 
 **Quiet days**: when the 14 main leagues have fewer than 12 games, up to 4 more leagues
 with games that day are added. If there are still fewer than 12,
