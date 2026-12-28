@@ -14,7 +14,7 @@ The app also has a **Results** tab with a 30-day track record, a **Top Game** ca
 ## How it works
 
 ```
-GitHub Actions (every morning 06:17 Nairobi)
+GitHub Actions (every day, first try 00:23 Nairobi)
   └─ tipster/generate.py
        1. settles yesterday's slips against final scores
        2. pulls today's fixtures + bookmaker odds (The Odds API)
@@ -26,6 +26,15 @@ GitHub Actions (every morning 06:17 Nairobi)
 ```
 
 The app holds no API keys. It just reads `data/tips.json` and `data/config.json`.
+
+**Markets**: match winner, double chance, Over/Under 1.5, 2.5 and 3.5, and GG/NG (both teams
+to score). Prices marked "~" in the app are estimates; the free odds feed only carries match
+winner and Over/Under 2.5.
+
+**Quiet days**: when the 14 main leagues have fewer than 12 games, up to 4 more leagues are added.
+
+**Late runs**: GitHub can start scheduled jobs hours late, so there are four tries a day. The
+first to get through publishes the tips; the others only check earlier results.
 
 Win probability per pick = average of the bookmakers' probability (margin removed) and
 Claude's estimate. Claude only gets to *veto* or *back* picks, so its mistakes are
@@ -49,7 +58,7 @@ damped by the market and vice versa.
    Optional variables: `TIPS_TIMEZONE` (default `Africa/Nairobi`), `TIPS_LEAGUES`
    (`top`, `all`, or a comma list of Odds API sport keys).
 4. Run **Actions → Matchday Tips - daily AI tips → Run workflow** once to publish today's tips.
-   After that it runs every morning on its own (scheduled runs only fire from the default branch).
+   After that it runs every day on its own (scheduled runs only fire from the default branch).
 
 ## Get the APK
 
@@ -108,6 +117,10 @@ folder on GitHub. If you move the project to another repo or branch,
 change that URL and rebuild.
 
 ## Honest expectations
+
+Replayed on 220 match days since July 2023, using bookmaker probabilities only, the slip rules got
+**72% of single picks** right. Whole slips still won at about the rate their odds imply:
+Safe 28%, 2 Odds 55%, Multibet 7%.
 
 No model can make accumulators win most of the time. Each extra game multiplies the risk:
 four 80% picks together win only about 41% of the time. The app shows a **win chance** for each

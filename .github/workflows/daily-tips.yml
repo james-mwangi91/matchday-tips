@@ -2,7 +2,13 @@ name: Matchday Tips - daily AI tips
 
 on:
   schedule:
-    - cron: "17 3 * * *"   # 06:17 Nairobi time, every day
+    # GitHub often starts scheduled runs hours late, so there are several tries,
+    # beginning just after midnight in Nairobi (UTC+3). The first one that gets
+    # through publishes the day's tips; the rest only check earlier results.
+    - cron: "23 21 * * *"  # 00:23 Nairobi
+    - cron: "41 0 * * *"   # 03:41
+    - cron: "17 3 * * *"   # 06:17
+    - cron: "37 6 * * *"   # 09:37
   workflow_dispatch:
 
 permissions:
@@ -17,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # a late run must see what an earlier one published
 
       - uses: actions/setup-python@v5
         with:
@@ -38,7 +46,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           TIPS_TIMEZONE: ${{ vars.TIPS_TIMEZONE || 'Africa/Nairobi' }}
           TIPS_LEAGUES: ${{ vars.TIPS_LEAGUES || 'top' }}
-        run: python tipster/generate.py
+        run: python tipster/generate.py ${{ github.event_name == 'schedule' && '--if-needed' || '' }}
 
       - name: Publish
         run: |

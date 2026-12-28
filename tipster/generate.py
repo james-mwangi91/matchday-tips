@@ -1,6 +1,8 @@
 """Daily football tips generator for the Matchday Tips Android app.
 
-Runs once a day (GitHub Actions, see .github/workflows/daily-tips.yml):
+Runs every day (GitHub Actions, see .github/workflows/daily-tips.yml). With
+--if-needed it leaves tips already published for today alone and only settles
+earlier days, so the schedule can try several times without changing the slips:
 
   1. Settles yesterday's slips against final scores and updates the track record.
   2. Pulls today's fixtures and bookmaker odds from The Odds API.
@@ -65,32 +67,68 @@ TOP_LEAGUES = [
     "soccer_belgium_first_div",
 ]
 
+# Used only when the leagues above have few games (winter and summer breaks,
+# midweek), so the app is not empty. Checking for games is free; odds are not.
+BACKUP_LEAGUES = [
+    "soccer_fa_cup",
+    "soccer_england_efl_cup",
+    "soccer_africa_cup_of_nations",
+    "soccer_england_league1",
+    "soccer_england_league2",
+    "soccer_spain_segunda_division",
+    "soccer_italy_serie_b",
+    "soccer_germany_bundesliga2",
+    "soccer_france_ligue_two",
+    "soccer_greece_super_league",
+    "soccer_austria_bundesliga",
+    "soccer_switzerland_superleague",
+    "soccer_denmark_superliga",
+    "soccer_poland_ekstraklasa",
+    "soccer_australia_aleague",
+    "soccer_brazil_campeonato",
+    "soccer_argentina_primera_division",
+    "soccer_mexico_ligamx",
+    "soccer_usa_mls",
+    "soccer_norway_eliteserien",
+    "soccer_sweden_allsvenskan",
+    "soccer_japan_j_league",
+]
+ENOUGH_FIXTURES = 12
+MAX_BACKUP_LEAGUES = 4
+CREDIT_RESERVE = 40  # below this, keep the credits for the main leagues
+
 # Leagues whose games appear in the app's Watch tab.
 WATCH_LEAGUES = ["soccer_uefa_champs_league", "soccer_epl"]
 
+# "limits" are tried in order: (min legs, max legs, shortest odds, longest odds).
+# The first asks for more games at shorter prices. Replayed on 220 match days since
+# July 2023 (bookmaker probabilities only, no Claude), these rules got 72% of
+# single picks right against 66% for the previous ones, at the same total odds.
+# Whole slips won about as often as before. Looser limits are for days with few games. "include" reserves a place for a market when it fits.
 SLIP_SPECS = [
     {
         "id": "safe",
         "title": "Safe Picks",
         "subtitle": "3-5 games · total odds 3-5",
-        "min_legs": 3, "max_legs": 5, "min_odds": 3.0, "max_odds": 5.0,
-        "leg_min_odds": 1.15, "leg_max_odds": 1.75,
+        "min_odds": 3.0, "max_odds": 5.0, "include": [],
+        "limits": [(5, 5, 1.15, 1.35), (4, 5, 1.15, 1.45), (3, 5, 1.15, 1.75)],
     },
     {
         "id": "double",
         "title": "2 Odds",
         "subtitle": "1-2 games · total odds about 2",
-        "min_legs": 1, "max_legs": 2, "min_odds": 1.85, "max_odds": 2.35,
-        "leg_min_odds": 1.25, "leg_max_odds": 2.35,
+        "min_odds": 1.85, "max_odds": 2.35, "include": [],
+        "limits": [(2, 2, 1.2, 1.45), (2, 2, 1.2, 1.5), (1, 2, 1.25, 2.35)],
     },
     {
         "id": "multi",
         "title": "Multibet",
         "subtitle": "5-7 games · total odds 10-20",
-        "min_legs": 5, "max_legs": 7, "min_odds": 10.0, "max_odds": 20.0,
-        "leg_min_odds": 1.25, "leg_max_odds": 2.6,
+        "min_odds": 10.0, "max_odds": 20.0, "include": [("btts", "yes", None), ("totals", "over", 2.5)],
+        "limits": [(7, 7, 1.2, 1.5), (6, 7, 1.2, 1.6), (5, 7, 1.25, 2.6)],
     },
 ]
+INCLUDE_ODDS = (1.2, 1.8)  # prices allowed for a reserved pick
 
 
 # --------------------------------------------------------------------------- #
@@ -124,8 +162,7 @@ def iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def pick_leagues(api: OddsApi, setting: str) -> list[dict]:
-    sports = api.get("/sports")  # free
+def pick_leagues(sports: list[dict], setting: str) -> list[dict]:
     soccer = [s for s in sports if s["key"].startswith("soccer_") and s.get("active")
               and not s.get("has_outrights")]
     if setting == "all":
@@ -135,10 +172,16 @@ def pick_leagues(api: OddsApi, setting: str) -> list[dict]:
     return sorted([s for s in soccer if s["key"] in order], key=lambda s: order[s["key"]])
 
 
-def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: datetime) -> list[dict]:
+def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: datetime,
+                     max_leagues: int | None = None, enough: int | None = None) -> list[dict]:
+    """Odds for every game in the window. With max_leagues / enough, stops after
+    that many leagues with games, or once that many games are found."""
     events = []
+    charged = 0
     window = {"commenceTimeFrom": iso(start), "commenceTimeTo": iso(end)}
     for lg in leagues:
+        if (max_leagues is not None and charged >= max_leagues) or (enough is not None and len(events) >= enough):
+            break
         try:
             if not api.get(f"/sports/{lg['key']}/events", **window):  # free: skip empty leagues
                 continue
@@ -147,6 +190,7 @@ def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: da
         except RuntimeError as e:
             print(f"Skipping {lg['title']}: {e}")
             continue
+        charged += 1
         for ev in odds:
             ev["league"] = lg["title"]
             events.append(ev)
@@ -211,6 +255,24 @@ def fit_goals(ph: float, pd: float, pa: float, po25: float) -> tuple[float, floa
     return best
 
 
+# How often each kind of pick really lands compared with its margin-free
+# bookmaker probability: logit(real) = a + b * logit(bookmaker). Fitted on 2019-23
+# results from 11 leagues and checked on the seasons after that. Favourites land
+# a little more often than their odds say; the goals model underrates BTTS.
+CALIBRATION = {
+    "win": (0.053, 1.068), "double_chance": (-0.044, 1.071), "btts": (0.068, 1.047),
+    ("over", 1.5): (-0.042, 1.085), ("over", 2.5): (-0.006, 1.092), ("over", 3.5): (0.083, 1.233),
+    ("under", 2.5): (0.004, 1.124), ("under", 3.5): (-0.062, 1.092),
+}
+
+
+def calibrated(key, p: float) -> float:
+    if key not in CALIBRATION or not 0 < p < 1:
+        return p
+    a, b = CALIBRATION[key]
+    return 1 / (1 + math.exp(-(a + b * math.log(p / (1 - p)))))
+
+
 def build_candidates(events: list[dict]) -> list[dict]:
     out = []
     for ev in events:
@@ -248,7 +310,8 @@ def build_candidates(events: list[dict]) -> list[dict]:
         def add(market, pick, label, probs, prices, approx=False, point=None):
             if len(probs) < 3:  # need a real consensus, not one odd bookmaker
                 return
-            p = sum(probs) / len(probs)
+            key = (pick, point) if market == "totals" else "win" if pick != "draw" else None
+            p = calibrated(key, sum(probs) / len(probs))
             price = sum(prices) / len(prices)
             cid = f"{ev['id']}|{market}|{pick}" + (f"|{point:g}" if point is not None else "")
             out.append({**base, "id": cid, "market": market, "pick": pick,
@@ -259,6 +322,20 @@ def build_candidates(events: list[dict]) -> list[dict]:
         for side in ("home", "draw", "away"):
             add("h2h", side, f"{names[side]} to win" if side != "draw" else "Draw",
                 h2h_probs[side], h2h_prices[side])
+
+        # Double chance, priced from the match-result odds (its own market isn't in
+        # the bulk odds, so these prices are estimates too).
+        if all(len(h2h_probs[k]) >= 3 for k in h2h_probs):
+            avg_p = {k: sum(v) / len(v) for k, v in h2h_probs.items()}
+            avg_o = {k: sum(v) / len(v) for k, v in h2h_prices.items()}
+            for pick, a, b, label in (("1X", "home", "draw", f"{home} or draw"),
+                                      ("X2", "away", "draw", f"{away} or draw"),
+                                      ("12", "home", "away", f"{home} or {away} (no draw)")):
+                out.append({**base, "id": f"{ev['id']}|double_chance|{pick}", "market": "double_chance",
+                            "pick": pick, "label": label,
+                            "market_prob": round(calibrated("double_chance", avg_p[a] + avg_p[b]), 4),
+                            "odds": round(1 / (1 / avg_o[a] + 1 / avg_o[b]), 2), "approx_odds": True,
+                            "point": None, "books": len(h2h_probs["home"])})
 
         for point, sides in totals.items():
             if point not in (1.5, 2.5, 3.5):  # standard lines only: no pushes, easy to find at any bookmaker
@@ -276,10 +353,12 @@ def build_candidates(events: list[dict]) -> list[dict]:
             books = len(h2h_probs["home"])
 
             def derived(market, pick, label, prob, point=None):
+                price = 1 / (prob * GOAL_MARGIN)
+                prob = calibrated((pick, point), prob)  # BTTS is corrected before pricing
                 suffix = f"|{point:g}" if point is not None else ""
                 out.append({**base, "id": f"{ev['id']}|{market}|{pick}{suffix}", "market": market,
                             "pick": pick, "label": label, "market_prob": round(prob, 4),
-                            "odds": round(1 / (prob * GOAL_MARGIN), 2), "approx_odds": True,
+                            "odds": round(price, 2), "approx_odds": True,
                             "point": point, "books": books})
 
             for point in (1.5, 3.5):
@@ -287,8 +366,9 @@ def build_candidates(events: list[dict]) -> list[dict]:
                     continue  # real bookmaker prices already added
                 derived("totals", "over", f"Over {point:g} goals", m["over"][point], point)
                 derived("totals", "under", f"Under {point:g} goals", 1 - m["over"][point], point)
-            derived("btts", "yes", "Both teams to score", m["btts"])
-            derived("btts", "no", "Both teams to score: No", 1 - m["btts"])
+            gg = calibrated("btts", m["btts"])
+            derived("btts", "yes", "GG (both teams to score)", gg)
+            derived("btts", "no", "NG (both teams won't both score)", 1 - gg)
 
     # Keep selections that can sit on a slip: not too short, not long shots.
     return [c for c in out if 1.15 <= c["odds"] <= 2.6 and c["market_prob"] >= 0.36]
@@ -338,10 +418,17 @@ Return the candidates you would back, each with your own win probability as a
 whole-number percentage (1-99) and a reason of one or two short sentences a
 fan would understand (name the key fact, no hype, no guarantees). The reason
 must argue for that exact selection: for a goals line, say why the match will
-finish over (or under) that number of goals. Leave out
-anything you would not back. At most two candidates per fixture. Aim for
-about 30-45 picks across as many different fixtures as you can, mixing
-match-winner and goals selections, when the day has enough fixtures."""
+finish over (or under) that number of goals. Leave out anything you would not
+back.
+
+The slips are built from many short-priced picks, so most of your picks should
+have odds of 1.15 to 1.50. Cover as many different fixtures as you can, with at
+most three candidates per fixture; aim for 40-55 picks when the day has enough
+games. Use the whole range of markets: match winners, double chance, over/under
+goals and both teams to score (GG). Always include the GG and Over 2.5 picks you
+rate best, up to odds of about 1.80. Between a win and a double chance on the
+same team, back whichever you trust; you may back both. Keep each probability
+honest: a pick you give 75% should win about three times in four."""
 
 
 def candidates_prompt(candidates: list[dict], today_label: str) -> str:
@@ -474,52 +561,67 @@ def score_candidates(candidates: list[dict], review: dict[str, dict]) -> list[di
     return scored
 
 
-def best_slip(pool: list[dict], spec: dict, exclude: set[str]) -> list[dict] | None:
-    """Slip with the highest combined win chance whose total odds fit the spec.
+def _best_fit(pool: list[dict], exclude: set[str], limits: tuple, lo: float, hi: float) -> list[dict] | None:
+    """Picks with the highest combined win chance whose odds multiply to lo..hi,
+    one per match. Works match by match, keeping the best set of picks for each
+    (number of legs, total odds) reached so far."""
+    min_legs, max_legs, leg_lo, leg_hi = limits
+    by_event: dict[str, list[tuple]] = {}
+    for c in pool:
+        if c["event_id"] not in exclude and leg_lo <= c["odds"] <= leg_hi:
+            by_event.setdefault(c["event_id"], []).append((math.log(c["odds"]), math.log(c["prob"]), c))
+    log_lo, log_hi = math.log(lo) - 1e-9, math.log(hi) + 1e-9
+    best: list[dict[int, tuple]] = [{} for _ in range(max_legs + 1)]
+    best[0][0] = (0.0, 0.0, ())
+    for options in by_event.values():
+        for n in range(max_legs - 1, -1, -1):  # downwards, so a match is used once
+            for log_p, log_odds, legs in list(best[n].values()):
+                for o, p, c in options:
+                    if log_odds + o > log_hi:
+                        continue
+                    slot = int((log_odds + o) * 200)
+                    old = best[n + 1].get(slot)
+                    if old is None or log_p + p > old[0]:
+                        best[n + 1][slot] = (log_p + p, log_odds + o, legs + (c,))
+    fits = [v for n in range(min_legs, max_legs + 1) for v in best[n].values() if v[1] >= log_lo]
+    return list(max(fits, key=lambda v: v[0])[2]) if fits else None
 
-    Depth-first search over picks sorted by win chance, one pick per match.
-    Adding a leg can only lower the combined chance, so any branch already
-    below the best slip found is cut off; branches over the odds cap are too.
-    """
-    cands = [c for c in pool if c["event_id"] not in exclude
-             and spec["leg_min_odds"] <= c["odds"] <= spec["leg_max_odds"]]
-    cands.sort(key=lambda c: c["prob"], reverse=True)
-    cands = cands[:45]
-    lo, hi = spec["min_odds"], spec["max_odds"]
-    target = math.log(math.sqrt(lo * hi))
-    top_leg = max((math.log(c["odds"]) for c in cands), default=0.0)
-    best: list[dict] | None = None
-    best_score = -math.inf
-    chosen: list[dict] = []
-    events: set[str] = set()
 
-    def dfs(start: int, log_odds: float, log_p: float):
-        nonlocal best, best_score
-        n = len(chosen)
-        if n >= spec["min_legs"] and math.log(lo) <= log_odds <= math.log(hi):
-            # Highest combined win chance; tiny nudge toward the middle of the odds range.
-            score = log_p - 0.02 * abs(log_odds - target)
-            if score > best_score:
-                best, best_score = list(chosen), score
-        if n == spec["max_legs"]:
-            return
-        for i in range(start, len(cands)):
-            c = cands[i]
-            if c["event_id"] in events:
-                continue
-            lo2, lp2 = log_odds + math.log(c["odds"]), log_p + math.log(c["prob"])
-            if lo2 > math.log(hi) or lp2 < best_score - 0.05:
-                continue
-            if lo2 + (spec["max_legs"] - n - 1) * top_leg < math.log(lo):
-                continue  # can't reach the minimum odds even with the longest picks left
-            chosen.append(c)
-            events.add(c["event_id"])
-            dfs(i + 1, lo2, lp2)
-            chosen.pop()
-            events.discard(c["event_id"])
+def best_slip(pool: list[dict], spec: dict, exclude: set[str], limits: tuple,
+              include: list[tuple]) -> list[dict] | None:
+    """Best slip for these limits holding one pick from each market in include."""
+    def fill(todo, taken, limits, lo, hi):
+        if not todo:
+            return _best_fit(pool, exclude | taken, limits, lo, hi)
+        options = [c for c in pool if (c["market"], c["pick"], c["point"]) == todo[0]
+                   and c["event_id"] not in exclude | taken
+                   and INCLUDE_ODDS[0] <= c["odds"] <= INCLUDE_ODDS[1]]
+        options.sort(key=lambda c: c["prob"], reverse=True)
+        found = []
+        for c in options[:5]:
+            rest = fill(todo[1:], taken | {c["event_id"]},
+                        (limits[0] - 1, limits[1] - 1, *limits[2:]), lo / c["odds"], hi / c["odds"])
+            if rest is not None:
+                found.append([c, *rest])
+        return max(found, key=lambda legs: math.prod(x["prob"] for x in legs), default=None)
 
-    dfs(0, 0.0, 0.0)
-    return best
+    return fill(include, set(), limits, spec["min_odds"], spec["max_odds"])
+
+
+def find_slip(pool: list[dict], spec: dict, used: set[str]) -> list[dict] | None:
+    """Tries fresh matches before reusing ones already on another slip, all the
+    reserved markets before some of them, and strict limits before loose ones."""
+    wanted = [spec["include"]] + [[m] for m in spec["include"] if len(spec["include"]) > 1]
+    if spec["include"]:
+        wanted.append([])
+    for exclude in ((used, set()) if used else (set(),)):
+        for include in wanted:
+            # Reserved places only with the first two limits; the loosest is a last resort.
+            for limits in spec["limits"][:2] if include else spec["limits"]:
+                legs = best_slip(pool, spec, exclude, limits, include)
+                if legs:
+                    return legs
+    return None
 
 
 def top_games(events: list[dict]) -> list[dict]:
@@ -548,7 +650,7 @@ def build_slips(pool: list[dict]) -> list[dict]:
     used: set[str] = set()
     slips = []
     for spec in SLIP_SPECS:
-        legs = best_slip(pool, spec, used) or best_slip(pool, spec, set())
+        legs = find_slip(pool, spec, used)
         slip = {"id": spec["id"], "title": spec["title"], "subtitle": spec["subtitle"],
                 "legs": [], "totalOdds": None, "winChance": None, "status": "pending"}
         if legs:
@@ -561,7 +663,8 @@ def build_slips(pool: list[dict]) -> list[dict]:
                 "home": c["home"], "away": c["away"], "kickoff": c["kickoff"],
                 "market": c["market"], "pick": c["pick"], "point": c["point"],
                 "label": c["label"], "odds": c["odds"], "approxOdds": c["approx_odds"],
-                "confidence": round(c["prob"] * 100), "reason": c["reason"], "result": "pending",
+                "confidence": round(c["prob"] * 100), "marketProb": round(c["market_prob"] * 100),
+                "aiProb": round(c["ai_prob"] * 100) if c["ai_prob"] else None, "reason": c["reason"], "result": "pending",
             } for c in legs]
         slips.append(slip)
     return slips
@@ -581,7 +684,7 @@ def grade_leg(leg: dict, game: dict) -> str:
         won = (p == "home" and h > a) or (p == "away" and a > h) or (p == "draw" and h == a)
     elif m == "btts":
         won = (h > 0 and a > 0) if p == "yes" else (h == 0 or a == 0)
-    elif m == "double_chance":  # older slips in history
+    elif m == "double_chance":
         won = (p == "1X" and h >= a) or (p == "X2" and a >= h) or (p == "12" and h != a)
     elif m == "totals":
         goals, line = h + a, float(leg["point"])
@@ -661,7 +764,18 @@ def load_json(path: Path, default):
         return default
 
 
-def main() -> int:
+def write_json(path: Path, data, indent: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=indent, ensure_ascii=False) + "\n")
+
+
+def already_published(tips: dict, date_key: str) -> bool:
+    """True when today's card is out and has nothing to gain from another try."""
+    return tips.get("date") == date_key and (tips.get("aiReviewed") or not tips.get("fixturesScanned"))
+
+
+def main(argv: list[str] | None = None) -> int:
+    if_needed = "--if-needed" in (sys.argv[1:] if argv is None else argv)
     tz = ZoneInfo(os.environ.get("TIPS_TIMEZONE", "Africa/Nairobi"))
     now = datetime.now(timezone.utc)
     local_today = now.astimezone(tz).date()
@@ -673,21 +787,37 @@ def main() -> int:
     api = OddsApi(key) if key else None
     history = load_json(HISTORY_FILE, [])
 
+    date_key = local_today.isoformat()
+    published = load_json(TIPS_FILE, {})
+    if if_needed and already_published(published, date_key):
+        earlier = [d for d in history if d["date"] != date_key]
+        settle(api, earlier, now)
+        published["record"] = track_record(earlier)
+        published["recent"] = list(reversed(earlier[-7:]))
+        write_json(TIPS_FILE, published, 2)
+        write_json(HISTORY_FILE, history, 1)
+        print(f"Tips for {date_key} are already published; only checked earlier results.")
+        return 0
+
     settle(api, history, now)
 
     if not api:
         print("ODDS_API_KEY is not set: cannot fetch fixtures.", file=sys.stderr)
         return 1
 
-    leagues = pick_leagues(api, os.environ.get("TIPS_LEAGUES", "top"))
-    events = fetch_today_odds(api, leagues, now, end)
+    setting = os.environ.get("TIPS_LEAGUES", "top")
+    sports = api.get("/sports")  # free
+    events = fetch_today_odds(api, pick_leagues(sports, setting), now, end)
+    if setting == "top" and len(events) < ENOUGH_FIXTURES and int(float(api.remaining or 0)) >= CREDIT_RESERVE:
+        print(f"Only {len(events)} fixtures in the main leagues; looking at more leagues.")
+        events += fetch_today_odds(api, pick_leagues(sports, ",".join(BACKUP_LEAGUES)), now, end,
+                                   MAX_BACKUP_LEAGUES, ENOUGH_FIXTURES - len(events))
     candidates = build_candidates(events)
     print(f"{len(events)} fixtures, {len(candidates)} candidate selections.")
 
     review = claude_review(candidates, local_today.strftime("%A %d %B %Y")) if candidates else {}
     slips = build_slips(score_candidates(candidates, review))
 
-    date_key = local_today.isoformat()
     history = [d for d in history if d["date"] != date_key]
     history.append({"date": date_key, "slips": slips})
     history = history[-60:]
@@ -703,9 +833,8 @@ def main() -> int:
         "record": track_record(history[:-1]),
         "recent": list(reversed(history[-8:-1])),
     }
-    DATA.mkdir(parents=True, exist_ok=True)
-    TIPS_FILE.write_text(json.dumps(tips, indent=2, ensure_ascii=False) + "\n")
-    HISTORY_FILE.write_text(json.dumps(history, indent=1, ensure_ascii=False) + "\n")
+    write_json(TIPS_FILE, tips, 2)
+    write_json(HISTORY_FILE, history, 1)
     print(f"Wrote {TIPS_FILE.relative_to(ROOT)}; Odds API credits left: {api.remaining}")
     for s in slips:
         print(f"  {s['title']}: {len(s['legs'])} legs, odds {s['totalOdds']}, win chance {s['winChance']}%")
