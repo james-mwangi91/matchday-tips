@@ -58,6 +58,18 @@ jobs:
             android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
 
+      # One fixed link that always serves the newest test build, no GitHub sign-in needed:
+      # https://github.com/<repo>/releases/download/test-build/matchday-tips.apk
+      - name: Publish the direct download link
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/matchday-tips.apk"
+          gh release view test-build >/dev/null 2>&1 || gh release create test-build --prerelease \
+            --title "Matchday Tips test build" --notes "Newest test build of the Android app."
+          gh release upload test-build "$RUNNER_TEMP/matchday-tips.apk" --clobber
+
       - name: Render screenshots
         run: ./gradlew --no-daemon recordRoborazziDebug
 

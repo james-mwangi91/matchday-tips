@@ -64,9 +64,9 @@ damped by the market and vice versa.
 
 ## Get the APK
 
-Every push that changes `android/` builds the app: **Actions → Matchday Tips - build Android app →**
-latest run → **Artifacts → matchday-tips-apk**. Unzip it and install `app-debug.apk` on your
-phone (allow "install unknown apps").
+Every push that changes `android/` builds the app. The newest test build is always at
+https://github.com/james-mwangi91/matchday-tips/releases/download/test-build/matchday-tips.apk
+(open it on your phone and allow "install unknown apps"; uninstall the old version first).
 
 For the Play Store you need a signed release build. Create a keystore once
 (Android Studio → Build → Generate Signed Bundle), then add these repo secrets:
