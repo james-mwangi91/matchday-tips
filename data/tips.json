@@ -1,7 +1,7 @@
 {
   "date": "2026-12-28",
   "timezone": "Africa/Nairobi",
-  "generatedAt": "2026-12-28T10:40:37Z",
+  "generatedAt": "2026-12-28T10:43:02Z",
   "aiReviewed": true,
   "fixturesScanned": 3,
   "slips": [
@@ -18,9 +18,29 @@
       "id": "double",
       "title": "2 Odds",
       "subtitle": "1-2 games · total odds about 2",
-      "legs": [],
-      "totalOdds": null,
-      "winChance": null,
+      "legs": [
+        {
+          "eventId": "c8d41176481689263151f32863984f04",
+          "sportKey": "soccer_portugal_primeira_liga",
+          "league": "Primeira Liga - Portugal",
+          "home": "Gil Vicente",
+          "away": "Arouca",
+          "kickoff": "2026-12-28T18:45:00Z",
+          "market": "btts",
+          "pick": "yes",
+          "point": null,
+          "label": "GG (both teams to score)",
+          "odds": 1.87,
+          "approxOdds": true,
+          "confidence": 50,
+          "marketProb": 50,
+          "aiProb": 50,
+          "reason": "Both teams have reportedly scored in eight of their last nine meetings, and a 1-1 is a popular forecast. This season's tighter games make it a coin flip.",
+          "result": "pending"
+        }
+      ],
+      "totalOdds": 1.87,
+      "winChance": 50,
       "status": "pending"
     },
     {
