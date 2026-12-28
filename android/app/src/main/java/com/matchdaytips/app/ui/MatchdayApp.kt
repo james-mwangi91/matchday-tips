@@ -96,7 +96,7 @@ fun AppScreen(
                     tips == null -> item { EmptyState("No tips yet", "Pull down to try again.") }
                     tab == 0 -> tipsContent(tips, slip, { slip = it }, expandAll)
                     tab == 1 -> watchContent(streams, tips.topGames, config?.watchAll)
-                    else -> resultsContent(tips.record, tips.recent)
+                    else -> resultsContent(tips.record, tips.recent, expandAll)
                 }
                 item { Disclaimer() }
             }

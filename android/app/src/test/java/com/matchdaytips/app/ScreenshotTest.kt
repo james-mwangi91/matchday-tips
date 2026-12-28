@@ -61,6 +61,12 @@ class ScreenshotTest {
     @Config(qualifiers = "w320dp-h700dp-xhdpi")
     @Test fun resultsSmallPhone() = shot("10_results_small_phone", tab = 2)
 
+    @Config(qualifiers = "w400dp-h2400dp-xhdpi")
+    @Test fun resultsOpenFullPage() = shot("11_results_open_full_page", tab = 2, expand = true)
+
+    @Config(qualifiers = "w320dp-h1500dp-xhdpi")
+    @Test fun resultsOpenSmallPhone() = shot("12_results_open_small_phone", tab = 2, expand = true)
+
     @Config(qualifiers = "w400dp-h2400dp-xxhdpi")
     @Test fun watchFullPage() = shot("7_watch_full_page", tab = 1)
 }
