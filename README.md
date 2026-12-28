@@ -33,7 +33,8 @@ to score). Prices marked "~" in the app are estimates; the free odds feed only c
 winner and Over/Under 2.5.
 
 **Quiet days**: when the 14 main leagues have fewer than 12 games, up to 4 more leagues
-with games that day are added.
+with games that day are added. If there are still fewer than 12,
+Safe and Multibet may add tomorrow's games; the Banker and 2 Odds always use today's.
 
 **Late runs**: GitHub can start scheduled jobs hours late, so there are four tries a day. The
 first to get through publishes the tips; the others only check earlier results.

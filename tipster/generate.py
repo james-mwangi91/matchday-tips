@@ -95,7 +95,7 @@ BACKUP_LEAGUES = [
     "soccer_japan_j_league",
 ]
 ENOUGH_FIXTURES = 12
-MAX_BACKUP_LEAGUES = 4
+MAX_BACKUP_LEAGUES = 4  # also the most leagues read for tomorrow's games on a quiet day
 CREDIT_RESERVE = 40  # below this, keep the credits for the main leagues
 
 # Leagues whose games appear in the app's Watch tab.
@@ -120,7 +120,7 @@ SLIP_SPECS = [
         "id": "safe",
         "title": "Safe Picks",
         "subtitle": "3-5 games · total odds 3-5",
-        "min_odds": 3.0, "max_odds": 5.0, "include": [],
+        "min_odds": 3.0, "max_odds": 5.0, "include": [], "may_use_tomorrow": True,
         "limits": [(5, 5, 1.15, 1.35), (4, 5, 1.15, 1.45), (3, 5, 1.15, 1.75)],
     },
     {
@@ -135,6 +135,7 @@ SLIP_SPECS = [
         "title": "Multibet",
         "subtitle": "5-7 games · total odds 10-20",
         "min_odds": 10.0, "max_odds": 20.0, "include": [("btts", "yes", None), ("totals", "over", 2.5)],
+        "may_use_tomorrow": True,
         "limits": [(7, 7, 1.2, 1.5), (6, 7, 1.2, 1.6), (5, 7, 1.25, 2.6)],
     },
 ]
@@ -445,19 +446,23 @@ honest: a pick you give 75% should win about three times in four."""
 
 
 def candidates_prompt(candidates: list[dict], today_label: str) -> str:
+    quiet_day = len({c["event_id"] for c in candidates if not c.get("tomorrow")}) < ENOUGH_FIXTURES
+    has_tomorrow = any(c.get("tomorrow") for c in candidates)
     by_event: dict[str, list[dict]] = {}
     for c in candidates:
         by_event.setdefault(c["event_id"], []).append(c)
     lines = []
     for evs in list(by_event.values())[:70]:
         e = evs[0]
-        lines.append(f"\n{e['league']}: {e['home']} vs {e['away']} (kick-off {e['kickoff']})")
+        lines.append(f"\n{e['league']}: {e['home']} vs {e['away']} "
+                     f"({'TOMORROW, ' if e.get('tomorrow') else ''}kick-off {e['kickoff']})")
         for c in evs:
             lines.append(f"  - id={c['id']} | {c['label']} | market {c['market_prob']*100:.0f}% | odds {c['odds']}")
     quiet = ""
-    if len(by_event) < ENOUGH_FIXTURES:
-        quiet = (f"\n\nOnly {len(by_event)} fixtures today, so the limits on picks per fixture and on odds do not "
-                 "apply. Rate every candidate, at any price, and leave out only those your research argues "
+    if quiet_day:
+        quiet = ("\n\nFew fixtures today" + (", so some of tomorrow's are listed too" if has_tomorrow else "")
+                 + ". The limits on picks per fixture and on odds do not "
+                 "apply today. Rate every candidate, at any price, and leave out only those your research argues "
                  "against. Slips need a choice of prices from about 1.2 to 2.0. Stay just as honest about "
                  "the probabilities.")
     return f"Today is {today_label}.{quiet}\n\nFixtures and candidates:\n" + "\n".join(lines)
@@ -666,10 +671,15 @@ def top_games(events: list[dict]) -> list[dict]:
 
 
 def build_slips(pool: list[dict]) -> list[dict]:
+    """Every slip uses today's games; those that may, add tomorrow's when today
+    has too few to fill them."""
+    today = [c for c in pool if not c.get("tomorrow")]
     used: set[str] = set()
     slips = []
     for spec in SLIP_SPECS:
-        legs = find_slip(pool, spec, used)
+        legs = find_slip(today, spec, used)
+        if not legs and spec.get("may_use_tomorrow") and len(pool) > len(today):
+            legs = find_slip(pool, spec, used)
         slip = {"id": spec["id"], "title": spec["title"], "subtitle": spec["subtitle"],
                 "legs": [], "totalOdds": None, "winChance": None, "status": "pending"}
         if legs:
@@ -760,16 +770,16 @@ def settle(api: OddsApi | None, history: list[dict], now: datetime) -> None:
 
 def track_record(history: list[dict], days: int = 30) -> dict:
     record = {"days": days, "slips": {}, "legsWon": 0, "legsLost": 0}
+    picks = {}  # a pick on several slips, or on two days' slips, counts once
     for day in history[-days:]:
-        picks = {}  # a pick on several slips counts once
         for slip in day["slips"]:
             r = record["slips"].setdefault(slip["id"], {"won": 0, "lost": 0})
             if slip["status"] in ("won", "lost"):
                 r[slip["status"]] += 1
             for leg in slip["legs"]:
                 picks[leg["eventId"], leg["market"], leg["pick"], leg["point"]] = leg["result"]
-        record["legsWon"] += sum(r == "won" for r in picks.values())
-        record["legsLost"] += sum(r == "lost" for r in picks.values())
+    record["legsWon"] = sum(r == "won" for r in picks.values())
+    record["legsLost"] = sum(r == "lost" for r in picks.values())
     return record
 
 
@@ -828,21 +838,34 @@ def main(argv: list[str] | None = None) -> int:
     setting = os.environ.get("TIPS_LEAGUES", "top")
     sports = api.get("/sports")  # free
     events = fetch_today_odds(api, pick_leagues(sports, setting), now, end)
-    if setting == "top" and len(events) < ENOUGH_FIXTURES and int(float(api.remaining or 0)) >= CREDIT_RESERVE:
-        print(f"Only {len(events)} fixtures in the main leagues; looking at more leagues.")
+    tomorrow = []
+    if setting != "all" and len(events) < ENOUGH_FIXTURES:
+        def credits_left():
+            return int(float(api.remaining or 0)) >= CREDIT_RESERVE
+
         backup = pick_leagues(sports, ",".join(BACKUP_LEAGUES))
         seen = {lg["key"] for lg in backup} | set(TOP_LEAGUES)
         backup += [lg for lg in pick_leagues(sports, "all") if lg["key"] not in seen]
-        events += fetch_today_odds(api, backup, now, end, MAX_BACKUP_LEAGUES, ENOUGH_FIXTURES - len(events))
-    candidates = build_candidates(events)
-    print(f"{len(events)} fixtures, {len(candidates)} candidate selections.")
+        if setting != "top":
+            backup = []  # the leagues were chosen by hand
+        if backup and credits_left():
+            print(f"Only {len(events)} fixtures in the main leagues; looking at more leagues.")
+            events += fetch_today_odds(api, backup, now, end, MAX_BACKUP_LEAGUES, ENOUGH_FIXTURES - len(events))
+        if len(events) < ENOUGH_FIXTURES and credits_left():
+            print(f"Only {len(events)} fixtures today; looking at tomorrow's.")
+            tomorrow = fetch_today_odds(api, pick_leagues(sports, setting) + backup, end, end + timedelta(days=1),
+                                        MAX_BACKUP_LEAGUES, ENOUGH_FIXTURES)
+            have = {ev["id"] for ev in events}
+            tomorrow = [ev for ev in tomorrow if ev["id"] not in have]
+    candidates = build_candidates(events) + [{**c, "tomorrow": True} for c in build_candidates(tomorrow)]
+    print(f"{len(events)} fixtures today, {len(tomorrow)} from tomorrow, {len(candidates)} candidate selections.")
 
     review = claude_review(candidates, local_today.strftime("%A %d %B %Y")) if candidates else {}
     scored = score_candidates(candidates, review)
     if len(events) < ENOUGH_FIXTURES:  # few enough to show in the log
         for c in candidates:
             mine = next((x for x in scored if x["id"] == c["id"]), None)
-            print(f"  {c['home']} v {c['away']} | {c['label']} | {c['odds']} | market {c['market_prob']:.0%} | "
+            print(f"  {'TOMORROW ' if c.get('tomorrow') else ''}{c['home']} v {c['away']} | {c['label']} | {c['odds']} | market {c['market_prob']:.0%} | "
                   + (f"used at {mine['prob']:.0%}" if mine else "not backed"))
     slips = build_slips(scored)
 
@@ -855,7 +878,7 @@ def main(argv: list[str] | None = None) -> int:
         "timezone": str(tz),
         "generatedAt": iso(now),
         "aiReviewed": bool(review),
-        "fixturesScanned": len(events),
+        "fixturesScanned": len(events) + len(tomorrow),
         "slips": slips,
         "topGames": top_games(events),
         "record": track_record(history[:-1]),
