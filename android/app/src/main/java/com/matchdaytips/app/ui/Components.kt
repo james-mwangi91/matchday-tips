@@ -76,11 +76,14 @@ fun initials(name: String): String {
     }.uppercase()
 }
 
-/** "Arsenal" -> "ARS", "Manchester City" -> "MCI". */
+/** First words shared by several clubs, so their code needs the second word too. */
+private val SharedFirst = setOf("manchester", "real", "west", "atletico", "atlético", "sporting", "borussia")
+
+/** "Leeds United" -> "LEE", "Manchester City" -> "MCI". */
 fun shortCode(name: String): String {
     val core = coreWords(name)
     return when {
-        core.size >= 2 -> core[0].take(1) + core[1].take(2)
+        core.size >= 2 && core[0].lowercase() in SharedFirst -> core[0].take(1) + core[1].take(2)
         core.isNotEmpty() -> core[0].take(3)
         else -> "?"
     }.uppercase()
@@ -253,13 +256,13 @@ fun OutlineAction(
             .background(accent?.copy(alpha = if (pal.dark) 0.14f else 0.06f) ?: if (pal.dark) pal.inner.copy(alpha = 0.6f) else pal.cardTop)
             .border(1.dp, accent?.copy(alpha = 0.75f) ?: if (pal.dark) Color(0xFF3B475E) else Color(0xFFCBD5E1), shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = if (compact) 10.dp else 6.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = accent ?: pal.text, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(text, color = accent ?: pal.text, fontSize = 12.5.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+        Spacer(Modifier.width(5.dp))
+        Text(text, color = accent ?: pal.text, fontSize = if (compact) 12.5.sp else 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
     }
 }
 

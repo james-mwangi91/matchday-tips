@@ -314,7 +314,7 @@ private fun OffDay(
         Text("No big games today", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         Text(
-            "Champions League and Premier League games show here on match days, with a watch link once they begin.",
+            "Champions League and Premier League games show here on match days.",
             color = pal.muted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
         if (hasSchedule) {

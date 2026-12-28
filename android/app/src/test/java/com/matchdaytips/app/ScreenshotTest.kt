@@ -34,6 +34,7 @@ import com.matchdaytips.app.notify.Reminder
 import com.matchdaytips.app.ui.AppScreen
 import com.matchdaytips.app.ui.MatchdayTheme
 import com.matchdaytips.app.ui.UiState
+import com.matchdaytips.app.ui.shortCode
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -166,6 +167,11 @@ class ScreenshotTest {
         compose.onNodeWithText("View Full Schedule").performClick()
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Real Madrid"))
         compose.onNodeWithText("Real Madrid").assertIsDisplayed()
+    }
+
+    @Test fun shortCodes() {
+        assertEquals(listOf("LEE", "ARS", "MCI", "MUN", "RMA", "TOT"),
+            listOf("Leeds United", "Arsenal", "Manchester City", "Manchester United", "Real Madrid", "Tottenham Hotspur").map(::shortCode))
     }
 
     @Test fun watchFilters() {

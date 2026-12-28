@@ -105,6 +105,8 @@ Edit this file on GitHub (pencil icon) and the app picks it up on next refresh, 
 ```
 
 - **Watch tab**: lists today's Champions League and Premier League games automatically.
+  "LIVE" is judged by the clock (kick-off plus about two hours): there is no live score feed.
+  Upcoming games come from the tips job, and "Notify" sets a reminder 15 minutes before kick-off.
   - `watchAll` puts one button (e.g. "Watch on DStv") on **every** game. Set it once; no daily edits.
   - `live` is optional: a featured card at the top, and a game-specific link for any game whose
     teams appear in its `title` (it overrides `watchAll` for that game).
