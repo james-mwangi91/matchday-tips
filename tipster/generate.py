@@ -191,6 +191,7 @@ def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: da
             print(f"Skipping {lg['title']}: {e}")
             continue
         charged += 1
+        print(f"{lg['title']}: {len(odds)} games")
         for ev in odds:
             ev["league"] = lg["title"]
             events.append(ev)
@@ -441,7 +442,13 @@ def candidates_prompt(candidates: list[dict], today_label: str) -> str:
         lines.append(f"\n{e['league']}: {e['home']} vs {e['away']} (kick-off {e['kickoff']})")
         for c in evs:
             lines.append(f"  - id={c['id']} | {c['label']} | market {c['market_prob']*100:.0f}% | odds {c['odds']}")
-    return f"Today is {today_label}.\n\nFixtures and candidates:\n" + "\n".join(lines)
+    quiet = ""
+    if len(by_event) < ENOUGH_FIXTURES:
+        quiet = (f"\n\nOnly {len(by_event)} fixtures today, so the limits on picks per fixture and on odds do not "
+                 "apply. Rate every candidate, at any price, and leave out only those your research argues "
+                 "against. Slips need a choice of prices from about 1.2 to 2.0. Stay just as honest about "
+                 "the probabilities.")
+    return f"Today is {today_label}.{quiet}\n\nFixtures and candidates:\n" + "\n".join(lines)
 
 
 def claude_review(candidates: list[dict], today_label: str) -> dict[str, dict]:
@@ -810,8 +817,10 @@ def main(argv: list[str] | None = None) -> int:
     events = fetch_today_odds(api, pick_leagues(sports, setting), now, end)
     if setting == "top" and len(events) < ENOUGH_FIXTURES and int(float(api.remaining or 0)) >= CREDIT_RESERVE:
         print(f"Only {len(events)} fixtures in the main leagues; looking at more leagues.")
-        events += fetch_today_odds(api, pick_leagues(sports, ",".join(BACKUP_LEAGUES)), now, end,
-                                   MAX_BACKUP_LEAGUES, ENOUGH_FIXTURES - len(events))
+        backup = pick_leagues(sports, ",".join(BACKUP_LEAGUES))
+        seen = {lg["key"] for lg in backup} | set(TOP_LEAGUES)
+        backup += [lg for lg in pick_leagues(sports, "all") if lg["key"] not in seen]
+        events += fetch_today_odds(api, backup, now, end, MAX_BACKUP_LEAGUES, ENOUGH_FIXTURES - len(events))
     candidates = build_candidates(events)
     print(f"{len(events)} fixtures, {len(candidates)} candidate selections.")
 

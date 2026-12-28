@@ -31,7 +31,8 @@ The app holds no API keys. It just reads `data/tips.json` and `data/config.json`
 to score). Prices marked "~" in the app are estimates; the free odds feed only carries match
 winner and Over/Under 2.5.
 
-**Quiet days**: when the 14 main leagues have fewer than 12 games, up to 4 more leagues are added.
+**Quiet days**: when the 14 main leagues have fewer than 12 games, up to 4 more leagues
+with games that day are added.
 
 **Late runs**: GitHub can start scheduled jobs hours late, so there are four tries a day. The
 first to get through publishes the tips; the others only check earlier results.
