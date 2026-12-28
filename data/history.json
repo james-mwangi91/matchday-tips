@@ -2007,7 +2007,8 @@
       "approxOdds": false,
       "confidence": 60,
       "reason": "Hearts are third and at home, while Hibs are tenth and without a win in three. Hearts will want to respond after losing 4-1 at Rangers.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-0"
      },
      {
       "eventId": "5b74cd66d034e40568553b0e702b69f1",
@@ -2024,7 +2025,8 @@
       "approxOdds": true,
       "confidence": 59,
       "reason": "Bottom side United have a depleted defence but need to attack in a game they badly need to win. Forest are unbeaten in five and can score at Old Trafford too.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-0"
      },
      {
       "eventId": "8e03f0fcdadeb3b84faedaf069b4bad5",
@@ -2041,12 +2043,13 @@
       "approxOdds": true,
       "confidence": 78,
       "reason": "Antwerp are near the bottom and badly need points, so they cannot just sit back. Gent are favourites to score at home, which makes two goals a fair expectation.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-0"
      }
     ],
     "totalOdds": 3.01,
     "winChance": 28,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "double",
@@ -2068,12 +2071,13 @@
       "approxOdds": false,
       "confidence": 50,
       "reason": "Santa Clara are 4th with 26 points, 11 more than 14th-placed Estrela. They are also unbeaten in their last four home league games against them.",
-      "result": "pending"
+      "result": "won",
+      "score": "4-0"
      }
     ],
     "totalOdds": 1.89,
     "winChance": 50,
-    "status": "pending"
+    "status": "won"
    },
    {
     "id": "multi",
@@ -2095,7 +2099,8 @@
       "approxOdds": false,
       "confidence": 51,
       "reason": "Anderlecht are at home, and the Sint-Truiden coach himself has praised how well their whole team is working. It should still be a close game.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-2"
      },
      {
       "eventId": "35e5fdddd98872b3c4efe4a58ce46563",
@@ -2112,7 +2117,8 @@
       "approxOdds": false,
       "confidence": 57,
       "reason": "Coventry have lost three of their last five and are missing Taiwo Awoniyi through injury. Chelsea's own form is patchy, but they are seven points better off.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-3"
      },
      {
       "eventId": "ef33d9bf7ff5f3c06cca2b6781dd096d",
@@ -2129,7 +2135,8 @@
       "approxOdds": false,
       "confidence": 70,
       "reason": "Lommel are without a win in five games. Genk are at home and come in off a 3-2 win at Charleroi.",
-      "result": "pending"
+      "result": "lost",
+      "score": "0-1"
      },
      {
       "eventId": "2ee851b5ebd78b657ea5a33c4b05dfdc",
@@ -2146,7 +2153,8 @@
       "approxOdds": false,
       "confidence": 42,
       "reason": "Mechelen have taken one point from the last 15 and sit 16th. Zulte Waregem are 8th, and striker Ementa has four assists in his last two league games.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-1"
      },
      {
       "eventId": "66cb0f1b125af7ca4659af3183762b24",
@@ -2163,11 +2171,44 @@
       "approxOdds": false,
       "confidence": 69,
       "reason": "Arsenal are six points clear at the top, while Palace sit 18th and are without Mateta, Sarr and Mitchell. Arsenal miss Saka but have the stronger squad.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-1"
      }
     ],
     "totalOdds": 12.55,
     "winChance": 6,
+    "status": "lost"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-28",
+  "slips": [
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [],
+    "totalOdds": null,
+    "winChance": null,
     "status": "pending"
    }
   ]
