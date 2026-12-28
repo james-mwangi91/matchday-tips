@@ -10,6 +10,11 @@ on:
     - cron: "17 3 * * *"   # 06:17
     - cron: "37 6 * * *"   # 09:37
   workflow_dispatch:
+    inputs:
+      new_slips:
+        description: "Replace today's slips if they are already published"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -46,7 +51,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           TIPS_TIMEZONE: ${{ vars.TIPS_TIMEZONE || 'Africa/Nairobi' }}
           TIPS_LEAGUES: ${{ vars.TIPS_LEAGUES || 'top' }}
-        run: python tipster/generate.py ${{ github.event_name == 'schedule' && '--if-needed' || '' }}
+        run: python tipster/generate.py ${{ !inputs.new_slips && '--if-needed' || '' }}
 
       - name: Publish
         run: |

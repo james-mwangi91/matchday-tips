@@ -58,6 +58,16 @@ jobs:
             android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
 
+      - name: Run the tests and render screenshots
+        run: ./gradlew --no-daemon recordRoborazziDebug
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: android/app/build/screenshots/*.png
+          if-no-files-found: error
+
       # One fixed link that always serves the newest test build, no GitHub sign-in needed:
       # https://github.com/<repo>/releases/download/test-build/matchday-tips.apk
       - name: Publish the direct download link
@@ -69,16 +79,6 @@ jobs:
           gh release view test-build >/dev/null 2>&1 || gh release create test-build --prerelease \
             --title "Matchday Tips test build" --notes "Newest test build of the Android app."
           gh release upload test-build "$RUNNER_TEMP/matchday-tips.apk" --clobber
-
-      - name: Render screenshots
-        run: ./gradlew --no-daemon recordRoborazziDebug
-
-      - name: Upload screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: android/app/build/screenshots/*.png
-          if-no-files-found: error
 
       - name: Publish screenshots to the ci-screenshots branch
         if: github.ref == 'refs/heads/main'

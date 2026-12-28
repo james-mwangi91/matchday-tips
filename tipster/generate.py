@@ -100,6 +100,7 @@ CREDIT_RESERVE = 40  # below this, keep the credits for the main leagues
 
 # Leagues whose games appear in the app's Watch tab.
 WATCH_LEAGUES = ["soccer_uefa_champs_league", "soccer_epl"]
+UPCOMING_DAYS = 14
 
 # "limits" are tried in order: (min legs, max legs, shortest odds, longest odds).
 # The first asks for more games at shorter prices. Replayed on 220 match days since
@@ -686,6 +687,24 @@ def top_games(events: list[dict]) -> list[dict]:
     return games
 
 
+def upcoming_games(api: OddsApi, start: datetime) -> list[dict] | None:
+    """Big games of the coming days for the Watch tab, or None if they can't be
+    read. The fixture list costs no credits."""
+    titles = {"soccer_uefa_champs_league": "UEFA Champions League", "soccer_epl": "EPL"}
+    games = []
+    for key in WATCH_LEAGUES:
+        try:
+            for ev in api.get(f"/sports/{key}/events", commenceTimeFrom=iso(start),
+                              commenceTimeTo=iso(start + timedelta(days=UPCOMING_DAYS))):
+                games.append({"eventId": ev["id"], "sportKey": key, "league": titles[key], "home": ev["home_team"],
+                              "away": ev["away_team"], "kickoff": ev["commence_time"]})
+        except RuntimeError as e:
+            print(f"Could not read upcoming games for {key}: {e}")
+            return None
+    games.sort(key=lambda g: g["kickoff"])
+    return games
+
+
 def build_slips(pool: list[dict]) -> list[dict]:
     """Every slip uses today's games; those that may, add tomorrow's when today
     has too few to fill them."""
@@ -840,6 +859,8 @@ def main(argv: list[str] | None = None) -> int:
         settle(api, earlier, now)
         published["record"] = track_record(earlier)
         published["recent"] = list(reversed(earlier[-7:]))
+        if api and (games := upcoming_games(api, end)) is not None:
+            published["upcoming"] = games
         write_json(TIPS_FILE, published, 2)
         write_json(HISTORY_FILE, history, 1)
         print(f"Tips for {date_key} are already published; only checked earlier results.")
@@ -897,6 +918,7 @@ def main(argv: list[str] | None = None) -> int:
         "fixturesScanned": len(events) + len(tomorrow),
         "slips": slips,
         "topGames": top_games(events),
+        "upcoming": upcoming_games(api, end) or [],
         "record": track_record(history[:-1]),
         "recent": list(reversed(history[-8:-1])),
     }

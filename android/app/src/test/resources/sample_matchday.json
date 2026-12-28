@@ -1,0 +1,71 @@
+{
+ "date": "2026-12-12",
+ "timezone": "Africa/Nairobi",
+ "generatedAt": "2026-12-28T12:43:03Z",
+ "aiReviewed": true,
+ "fixturesScanned": 20,
+ "slips": [],
+ "topGames": [
+  {
+   "league": "EPL",
+   "home": "Manchester City",
+   "away": "Chelsea",
+   "kickoff": "2026-12-12T17:30:00Z",
+   "homeOdds": 1.62,
+   "drawOdds": 4.1,
+   "awayOdds": 5.2
+  },
+  {
+   "league": "EPL",
+   "home": "Liverpool",
+   "away": "Leeds United",
+   "kickoff": "2026-12-12T15:00:00Z",
+   "homeOdds": 1.45,
+   "drawOdds": 4.6,
+   "awayOdds": 6.8
+  },
+  {
+   "league": "EPL",
+   "home": "Fulham",
+   "away": "Brentford",
+   "kickoff": "2026-12-12T15:00:00Z",
+   "homeOdds": 2.7,
+   "drawOdds": 3.4,
+   "awayOdds": 2.6
+  }
+ ],
+ "record": {
+  "days": 30,
+  "slips": {
+   "safe": {
+    "won": 4,
+    "lost": 6
+   },
+   "double": {
+    "won": 4,
+    "lost": 6
+   },
+   "multi": {
+    "won": 0,
+    "lost": 8
+   }
+  },
+  "legsWon": 54,
+  "legsLost": 28
+ },
+ "recent": [],
+ "upcoming": [
+  {
+   "league": "UEFA Champions League",
+   "home": "Bayern Munich",
+   "away": "Real Madrid",
+   "kickoff": "2026-12-13T20:00:00Z"
+  },
+  {
+   "league": "EPL",
+   "home": "Manchester City",
+   "away": "Arsenal",
+   "kickoff": "2026-12-16T19:30:00Z"
+  }
+ ]
+}

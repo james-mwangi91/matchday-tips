@@ -1,55 +1,123 @@
 package com.matchdaytips.app.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.LiveTv
-import androidx.compose.material.icons.filled.SportsSoccer
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.LiveTv
+import androidx.compose.material.icons.outlined.SportsSoccer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.matchdaytips.app.notify.Reminder
+import com.matchdaytips.app.notify.Reminders
+import kotlinx.coroutines.delay
+import java.time.Instant
 
 @Composable
-fun MatchdayApp(vm: MainViewModel) {
+fun MatchdayApp(vm: MainViewModel, dark: Boolean, onDark: (Boolean) -> Unit, openWatch: Boolean = false) {
     val state by vm.state.collectAsStateWithLifecycle()
-    AppScreen(state, onRefresh = vm::refresh, adSlot = { AdBanner(it) })
+    // Moves games from upcoming to live to finished while the app is open.
+    val now by produceState(Instant.now()) {
+        while (true) {
+            delay(30_000)
+            value = Instant.now()
+        }
+    }
+
+    val context = LocalContext.current
+    val store = remember { Reminders(context.applicationContext) }
+    var reminders by remember { mutableStateOf(store.all()) }
+    var waiting by remember { mutableStateOf<List<Reminder>>(emptyList()) }
+    fun toggle(games: List<Reminder>) {
+        val before = reminders
+        reminders = store.toggle(games)
+        val text = if ((reminders - before).isNotEmpty()) "We'll remind you 15 minutes before kick-off" else "Reminder off"
+        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+    }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) toggle(waiting)
+        else Toast.makeText(context, "Allow notifications in your phone's settings to get reminders", Toast.LENGTH_LONG).show()
+    }
+
+    AppScreen(
+        state,
+        onRefresh = vm::refresh,
+        adSlot = { AdBanner(it) },
+        dark = dark,
+        onDark = onDark,
+        now = now,
+        reminders = reminders,
+        onRemind = { games ->
+            val allowed = Build.VERSION.SDK_INT < 33 ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            if (allowed) {
+                toggle(games)
+            } else {
+                waiting = games
+                askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
+        initialTab = if (openWatch) 1 else 0,
+    )
 }
 
 private data class Dest(val label: String, val icon: ImageVector)
 
 private val DESTS = listOf(
-    Dest("Tips", Icons.Filled.SportsSoccer),
-    Dest("Watch", Icons.Filled.LiveTv),
-    Dest("Results", Icons.Filled.EmojiEvents),
+    Dest("Tips", Icons.Outlined.SportsSoccer),
+    Dest("Watch", Icons.Outlined.LiveTv),
+    Dest("Results", Icons.Outlined.EmojiEvents),
 )
 
 /**
@@ -62,78 +130,89 @@ fun AppScreen(
     state: UiState,
     onRefresh: () -> Unit,
     adSlot: @Composable (String) -> Unit,
+    dark: Boolean,
+    onDark: (Boolean) -> Unit,
+    now: Instant,
+    reminders: Set<Reminder> = emptySet(),
+    onRemind: (List<Reminder>) -> Unit = {},
     initialTab: Int = 0,
     initialSlip: String = "safe",
     expandAll: Boolean = false,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     var slip by rememberSaveable { mutableStateOf(initialSlip) }
+    var filter by rememberSaveable { mutableStateOf(WatchFilter.ALL) }
+    var schedule by rememberSaveable { mutableStateOf(false) }
+    val lists = listOf(rememberLazyListState(), rememberLazyListState(), rememberLazyListState())
     val tips = state.tips
     val config = state.config
-    val streams = config?.live.orEmpty()
+    val watch = tips?.let { watchData(it, config, now) }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(Bg)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
-    ) {
-        PullToRefreshBox(
-            isRefreshing = state.refreshing,
-            onRefresh = onRefresh,
-            modifier = Modifier.weight(1f),
-        ) {
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                config?.notice?.takeIf { it.isNotBlank() }?.let { item { Banner(it, isError = false) } }
-                state.error?.let { item { Banner(it, isError = true) } }
-                when {
-                    tips == null && state.refreshing -> item { EmptyState("Loading today's tips…", "") }
-                    tips == null -> item { EmptyState("No tips yet", "Pull down to try again.") }
-                    tab == 0 -> tipsContent(tips, slip, { slip = it }, expandAll)
-                    tab == 1 -> watchContent(streams, tips.topGames, config?.watchAll)
-                    else -> resultsContent(tips.record, tips.recent, expandAll)
+    Column(Modifier.fillMaxSize().background(pal.bg)) {
+        Box(Modifier.weight(1f).statusBarsPadding()) {
+            PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    state = lists[tab],
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    config?.notice?.takeIf { it.isNotBlank() }?.let { item(key = "notice") { Banner(it, isError = false) } }
+                    state.error?.let { item(key = "error") { Banner(it, isError = true) } }
+                    when {
+                        tips == null && state.refreshing -> item { EmptyState("Loading today's tips…", "") }
+                        tips == null -> item { EmptyState("No tips yet", "Pull down to try again.") }
+                        tab == 0 -> tipsContent(tips, slip, { slip = it }, now, expandAll)
+                        tab == 1 -> watchContent(watch!!, filter, { filter = it }, schedule, { schedule = it }, reminders, onRemind, dark, onDark)
+                        else -> resultsContent(tips.record, tips.recent, dark, onDark, expandAll)
+                    }
+                    item(key = "disclaimer") { Disclaimer() }
                 }
-                item { Disclaimer() }
+            }
+            val open = tips?.slips?.firstOrNull { it.id == slip }?.takeIf { it.legs.isNotEmpty() }
+            val inGames by remember(lists[0]) { derivedStateOf { lists[0].scrolledIntoSlip() } }
+            androidx.compose.animation.AnimatedVisibility(visible = tab == 0 && open != null && inGames, enter = fadeIn(), exit = fadeOut()) {
+                open?.let { SlipBar(it) }
             }
         }
 
-        config?.ads?.takeIf { it.enabled && it.bannerUnitId.isNotBlank() }?.let { ads ->
-            HorizontalDivider(color = Line)
-            Box(Modifier.fillMaxWidth().background(Surface1)) {
-                Text(
-                    "AD", color = Muted, fontSize = 9.sp,
-                    modifier = Modifier.padding(start = 6.dp, top = 2.dp),
-                )
-                Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) { adSlot(ads.bannerUnitId) }
+        Column(Modifier.background(pal.nav)) {
+            config?.ads?.takeIf { it.enabled && it.bannerUnitId.isNotBlank() }?.let { ads ->
+                HorizontalDivider(color = pal.line)
+                Text("SPONSORED", color = pal.muted, fontSize = 8.sp, lineHeight = 10.sp, modifier = Modifier.padding(start = 6.dp, top = 3.dp))
+                Box(Modifier.fillMaxWidth().padding(top = 1.dp, bottom = 5.dp)) { adSlot(ads.bannerUnitId) }
             }
+            HorizontalDivider(color = pal.line)
+            BottomBar(tab, live = watch?.live?.isNotEmpty() == true) { tab = it }
         }
+    }
+}
 
-        NavigationBar(containerColor = Surface1, tonalElevation = 0.dp) {
-            DESTS.forEachIndexed { i, d ->
-                NavigationBarItem(
-                    selected = tab == i,
-                    onClick = { tab = i },
-                    icon = {
-                        if (i == 1 && streams.isNotEmpty()) {
-                            BadgedBox(badge = { Badge(containerColor = LiveColor) }) { Icon(d.icon, d.label) }
-                        } else {
-                            Icon(d.icon, d.label)
-                        }
-                    },
-                    label = { Text(d.label) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Brand,
-                        selectedTextColor = Brand,
-                        indicatorColor = Brand.copy(alpha = 0.14f),
-                        unselectedIconColor = Muted,
-                        unselectedTextColor = Muted,
-                    ),
-                )
+/** True once the open slip's games have reached the top of the list. */
+private fun LazyListState.scrolledIntoSlip(): Boolean {
+    val top = layoutInfo.visibleItemsInfo.firstOrNull { it.offset + it.size > 0 } ?: return false
+    return (top.key as? String)?.startsWith(SLIP_BODY) == true
+}
+
+@Composable
+private fun BottomBar(selected: Int, live: Boolean, onSelect: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().navigationBarsPadding()) {
+        DESTS.forEachIndexed { i, d ->
+            val on = i == selected
+            val color = if (on) pal.cyanText else pal.muted
+            Column(
+                Modifier.weight(1f).selectable(on, role = Role.Tab) { onSelect(i) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.width(60.dp).height(2.dp).background(if (on) pal.cyan else Color.Transparent))
+                Spacer(Modifier.height(8.dp))
+                Box {
+                    Icon(d.icon, null, tint = if (on) pal.cyan else color, modifier = Modifier.size(25.dp))
+                    if (i == 1 && live) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(pal.loss, CircleShape))
+                }
+                Spacer(Modifier.height(3.dp))
+                Text(d.label, color = color, fontSize = 12.sp, fontWeight = if (on) FontWeight.Medium else FontWeight.Normal)
+                Spacer(Modifier.height(8.dp))
             }
         }
     }
@@ -143,11 +222,11 @@ fun AppScreen(
 private fun Banner(text: String, isError: Boolean) {
     Text(
         text,
-        color = if (isError) Loss else TextHi,
-        fontSize = 13.sp,
+        color = if (isError) pal.loss else pal.text,
+        fontSize = 13.sp, lineHeight = 18.sp,
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (isError) Loss.copy(alpha = 0.12f) else Surface2, RoundedCornerShape(14.dp))
+            .background(if (isError) pal.loss.copy(alpha = 0.12f) else pal.inner, RoundedCornerShape(12.dp))
             .padding(12.dp),
     )
 }

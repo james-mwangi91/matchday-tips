@@ -6,10 +6,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,18 +52,24 @@ import com.matchdaytips.app.data.Slip
 
 private val SLIPS = listOf("banker" to "Banker", "safe" to "Safe", "double" to "2 Odds", "multi" to "Multi")
 
-fun LazyListScope.resultsContent(record: Record?, recent: List<Day>, expandAll: Boolean = false) {
-    item {
-        Column(Modifier.padding(top = 4.dp)) {
-            Text("Results", style = MaterialTheme.typography.headlineMedium)
-            Text("How our picks did over the last ${record?.days ?: 30} days", color = Muted, fontSize = 13.sp)
-        }
+fun LazyListScope.resultsContent(
+    record: Record?,
+    recent: List<Day>,
+    dark: Boolean,
+    onDark: (Boolean) -> Unit,
+    expandAll: Boolean = false,
+) {
+    item(key = "header") {
+        PageHeader("Results", "How our picks did over the last ${record?.days ?: 30} days", dark, onDark)
     }
-    item { RecordCard(record) }
-    item {
-        Column(Modifier.padding(top = 4.dp)) {
-            SectionLabel("Recent days")
-            if (recent.isNotEmpty()) Text("Tap a slip to see how its games ended", color = Muted, fontSize = 12.sp)
+    item(key = "record") { RecordCard(record) }
+    item(key = "recent") {
+        Column(Modifier.padding(top = 8.dp)) {
+            SectionLabel("Recent days", dot = true)
+            if (recent.isNotEmpty()) {
+                Spacer(Modifier.height(2.dp))
+                Text("Tap a slip to see how its games ended", color = pal.muted, fontSize = 12.5.sp)
+            }
         }
     }
     if (recent.isEmpty()) {
@@ -72,76 +81,51 @@ fun LazyListScope.resultsContent(record: Record?, recent: List<Day>, expandAll: 
 
 @Composable
 private fun RecordCard(record: Record?) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Surface1)
-            .border(1.dp, Line, RoundedCornerShape(24.dp))
-            .padding(20.dp),
-    ) {
+    AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 14.dp, vertical = 16.dp)) {
+        SectionLabel("Overview • last ${record?.days ?: 30} days")
+        Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth()) {
             SLIPS.forEach { (id, title) ->
                 val r = record?.slips?.get(id)
                 val played = (r?.won ?: 0) + (r?.lost ?: 0)
+                val percent = if (played == 0) null else r!!.won * 100 / played
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    WinRateRing(if (played == 0) null else r!!.won * 100 / played, slipColor(id))
+                    Ring(percent, slipColor(id), 58.dp, 5.dp) {
+                        Text(percent?.let { "$it%" } ?: "–", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    }
                     Spacer(Modifier.height(8.dp))
-                    Text(title, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Text(if (played == 0) "none yet" else "${r!!.won}/$played won", color = Muted, fontSize = 11.sp)
+                    Text(title, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
+                    Text(if (played == 0) "none yet" else "${r!!.won}/$played won", color = pal.muted, fontSize = 12.sp)
                 }
             }
         }
         val legs = (record?.legsWon ?: 0) + (record?.legsLost ?: 0)
         if (legs > 0) {
             Spacer(Modifier.height(16.dp))
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
+            HorizontalDivider(color = pal.line)
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Single picks won", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                Text(
-                    "${record!!.legsWon}/$legs · ${record.legsWon * 100 / legs}%",
-                    fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                )
+                Text("Single picks won", color = pal.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text("${record!!.legsWon}/$legs • ${record.legsWon * 100 / legs}%", fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
             }
+            Spacer(Modifier.height(8.dp))
+            Bar(record!!.legsWon / legs.toFloat(), Brush.horizontalGradient(listOf(Color(0xFF3B82F6), Color(0xFF10B981))))
         }
-    }
-}
-
-@Composable
-private fun WinRateRing(percent: Int?, color: androidx.compose.ui.graphics.Color) {
-    Box(Modifier.size(54.dp), contentAlignment = Alignment.Center) {
-        androidx.compose.material3.CircularProgressIndicator(
-            progress = { (percent ?: 0) / 100f },
-            modifier = Modifier.size(54.dp),
-            color = color,
-            trackColor = color.copy(alpha = 0.15f),
-            strokeWidth = 5.dp,
-            strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
-        )
-        Text(percent?.let { "$it%" } ?: "–", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     }
 }
 
 @Composable
 private fun DayCard(day: Day, expandAll: Boolean) {
     val slips = day.slips.filter { it.legs.isNotEmpty() }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(Surface1)
-            .border(1.dp, Line, RoundedCornerShape(20.dp))
-            .padding(horizontal = 8.dp, vertical = 14.dp),
-    ) {
-        Text(
-            shortDate(day.date), style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
+    AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(top = 14.dp, bottom = 8.dp)) {
+        Text(shortDate(day.date), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
         if (slips.isEmpty()) {
-            Text("No slips this day", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 8.dp, top = 4.dp))
+            Text("No slips this day", color = pal.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 6.dp))
         }
-        slips.forEach { SlipResult(day.date, it, expandAll) }
+        slips.forEachIndexed { i, slip ->
+            if (i > 0) HorizontalDivider(color = pal.line, modifier = Modifier.padding(horizontal = 16.dp))
+            SlipResult(day.date, slip, expandAll)
+        }
     }
 }
 
@@ -150,35 +134,33 @@ private fun DayCard(day: Day, expandAll: Boolean) {
 private fun SlipResult(date: String, slip: Slip, initiallyOpen: Boolean) {
     var open by rememberSaveable(date, slip.id) { mutableStateOf(initiallyOpen) }
     val won = slip.legs.count { it.result == "won" }
-    Column(Modifier.padding(top = 4.dp)) {
+    Column {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
                 .clickable(onClickLabel = if (open) "Hide games" else "Show games") { open = !open }
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(8.dp).background(slipColor(slip.id), CircleShape))
-            Spacer(Modifier.width(10.dp))
+            Box(Modifier.size(10.dp).background(slipColor(slip.id), CircleShape))
+            Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
-                Text(slip.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Text("$won of ${slip.legs.size} won · odds ${odds(slip.totalOdds)}", color = Muted, fontSize = 12.sp)
+                Text(slip.title, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
+                Text("$won of ${slip.legs.size} won • odds ${odds(slip.totalOdds)}", color = pal.muted, fontSize = 12.5.sp, lineHeight = 17.sp)
             }
             Spacer(Modifier.width(8.dp))
             ResultChip(slip.status)
             Icon(
                 if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                contentDescription = null, tint = Muted, modifier = Modifier.padding(start = 4.dp).size(22.dp),
+                contentDescription = null, tint = pal.muted, modifier = Modifier.padding(start = 6.dp).size(22.dp),
             )
         }
-        AnimatedVisibility(
-            visible = open,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
-        ) {
-            Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 6.dp)) {
-                slip.legs.forEach { GameResult(it) }
+        AnimatedVisibility(visible = open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+                slip.legs.forEachIndexed { i, leg ->
+                    if (i > 0) Spacer(Modifier.height(8.dp))
+                    GameResult(leg)
+                }
             }
         }
     }
@@ -186,41 +168,37 @@ private fun SlipResult(date: String, slip: Slip, initiallyOpen: Boolean) {
 
 @Composable
 private fun GameResult(leg: Leg) {
-    val (icon, color) = when (leg.result) {
-        "won" -> Icons.Filled.CheckCircle to Win
-        "lost" -> Icons.Filled.Cancel to Loss
-        "void" -> Icons.Outlined.RemoveCircleOutline to Muted
-        else -> Icons.Filled.Schedule to Muted
+    val (icon, color, outcome) = when (leg.result) {
+        "won" -> Triple(Icons.Filled.CheckCircle, pal.win, "Won")
+        "lost" -> Triple(Icons.Filled.Cancel, pal.loss, "Lost")
+        "void" -> Triple(Icons.Outlined.RemoveCircleOutline, pal.muted, "Void")
+        else -> Triple(Icons.Filled.Schedule, pal.muted, "Pending")
     }
-    val outcome = when (leg.result) {
-        "won" -> "Won"
-        "lost" -> "Lost"
-        "void" -> "Void"
-        else -> "Pending"
-    }
+    val decided = leg.result == "won" || leg.result == "lost"
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (leg.result == "lost") Loss.copy(alpha = 0.12f) else Surface2)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (decided) pal.tint(color, if (pal.dark) 0.2f else 0.11f) else pal.inner)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = outcome, tint = color, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(10.dp))
+        Icon(icon, contentDescription = outcome, tint = color, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f)) {
-            Text("${leg.home} vs ${leg.away}", fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(2.dp))
+            Text("${leg.home} vs ${leg.away}", fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
             Text(
-                "${leg.label} · ${if (leg.approxOdds) "~" else ""}${odds(leg.odds)}",
-                color = Muted, fontSize = 12.sp, lineHeight = 16.sp,
+                "${leg.label} • ${if (leg.approxOdds) "~" else ""}${odds(leg.odds)}",
+                color = if (pal.dark) Color(0xFFB6C2D4) else Color(0xFF475569), fontSize = 12.sp, lineHeight = 17.sp,
             )
         }
         Spacer(Modifier.width(10.dp))
         Column(horizontalAlignment = Alignment.End) {
-            leg.score?.let { Text(it, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold) }
-            Text(outcome, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            leg.score?.let { Text(it.replace("-", "–"), fontSize = 14.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold) }
+            Text(
+                outcome, fontSize = 12.sp, lineHeight = 17.sp,
+                color = if (!decided) pal.muted else if (pal.dark) (if (leg.result == "won") Color(0xFF34D399) else Color(0xFFF87171)) else color,
+            )
         }
     }
 }

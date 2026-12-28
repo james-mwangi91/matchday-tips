@@ -55,6 +55,8 @@ data class Tips(
     val fixturesScanned: Int,
     val slips: List<Slip>,
     val topGames: List<TopGame>,
+    /** Champions League and Premier League games of the coming days. */
+    val upcoming: List<TopGame>,
     val record: Record?,
     val recent: List<Day>,
 )
@@ -110,6 +112,16 @@ private fun parseSlip(o: JSONObject) = Slip(
     status = o.optString("status", "pending"),
 )
 
+private fun parseGame(g: JSONObject) = TopGame(
+    league = g.str("league"),
+    home = g.str("home"),
+    away = g.str("away"),
+    kickoff = g.str("kickoff"),
+    homeOdds = g.optOdds("homeOdds"),
+    drawOdds = g.optOdds("drawOdds"),
+    awayOdds = g.optOdds("awayOdds"),
+)
+
 fun parseTips(json: String): Tips {
     val o = JSONObject(json)
     val rec = o.optJSONObject("record")?.let { r ->
@@ -130,17 +142,8 @@ fun parseTips(json: String): Tips {
         aiReviewed = o.optBoolean("aiReviewed", false),
         fixturesScanned = o.optInt("fixturesScanned", 0),
         slips = o.optJSONArray("slips").mapObjects(::parseSlip),
-        topGames = o.optJSONArray("topGames").mapObjects { g ->
-            TopGame(
-                league = g.str("league"),
-                home = g.str("home"),
-                away = g.str("away"),
-                kickoff = g.str("kickoff"),
-                homeOdds = g.optOdds("homeOdds"),
-                drawOdds = g.optOdds("drawOdds"),
-                awayOdds = g.optOdds("awayOdds"),
-            )
-        },
+        topGames = o.optJSONArray("topGames").mapObjects(::parseGame),
+        upcoming = o.optJSONArray("upcoming").mapObjects(::parseGame),
         record = rec,
         recent = o.optJSONArray("recent").mapObjects { d ->
             Day(d.str("date"), d.optJSONArray("slips").mapObjects(::parseSlip))
