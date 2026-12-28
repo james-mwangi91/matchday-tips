@@ -2206,20 +2206,20 @@
       "away": "Arouca",
       "kickoff": "2026-12-28T18:45:00Z",
       "market": "btts",
-      "pick": "yes",
+      "pick": "no",
       "point": null,
-      "label": "GG (both teams to score)",
-      "odds": 1.87,
+      "label": "NG (both teams won't both score)",
+      "odds": 1.9,
       "approxOdds": true,
-      "confidence": 50,
+      "confidence": 51,
       "marketProb": 50,
-      "aiProb": 50,
-      "reason": "Both teams have reportedly scored in eight of their last nine meetings, and a 1-1 is a popular forecast. This season's tighter games make it a coin flip.",
+      "aiProb": 53,
+      "reason": "Both teams average only about a goal a game and concede less than one. One side failing to score is slightly more likely than not.",
       "result": "pending"
      }
     ],
-    "totalOdds": 1.87,
-    "winChance": 50,
+    "totalOdds": 1.9,
+    "winChance": 51,
     "status": "pending"
    },
    {
