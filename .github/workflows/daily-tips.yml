@@ -1,63 +1,15 @@
 name: Matchday Tips - daily AI tips
-
 on:
-  schedule:
-    # GitHub often starts scheduled runs hours late, so there are several tries,
-    # beginning just after midnight in Nairobi (UTC+3). The first one that gets
-    # through publishes the day's tips; the rest only check earlier results.
-    - cron: "23 21 * * *"  # 00:23 Nairobi
-    - cron: "41 0 * * *"   # 03:41
-    - cron: "17 3 * * *"   # 06:17
-    - cron: "37 6 * * *"   # 09:37
   workflow_dispatch:
-    inputs:
-      new_slips:
-        description: "Replace today's slips if they are already published"
-        type: boolean
-        default: false
-
 permissions:
-  contents: write
-
-concurrency:
-  group: daily-tips
-  cancel-in-progress: false
-
+  contents: read
 jobs:
-  tips:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main  # a late run must see what an earlier one published
-
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install
-        run: |
-          pip install -r tipster/requirements.txt
-          npm install -g @anthropic-ai/claude-code
-
-      - name: Generate today's tips
+        with: {python-version: "3.12"}
+      - run: python tipster/price_check.py
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          TIPS_TIMEZONE: ${{ vars.TIPS_TIMEZONE || 'Africa/Nairobi' }}
-          TIPS_LEAGUES: ${{ vars.TIPS_LEAGUES || 'top' }}
-        run: python tipster/generate.py ${{ !inputs.new_slips && '--if-needed' || '' }}
-
-      - name: Publish
-        run: |
-          git config user.name "matchday-tips-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/tips.json data/history.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Tips for $(date -u +%F)"
-          git push
