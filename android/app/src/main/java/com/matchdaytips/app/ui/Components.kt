@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -49,15 +49,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.abs
-
-private val BadgePalette = listOf(
-    Color(0xFF6D3FC4), Color(0xFF2563EB), Color(0xFFB4232F), Color(0xFFA67C37),
-    Color(0xFF0F8A80), Color(0xFFC2560C), Color(0xFF1D6FA5), Color(0xFF9D2B5B),
-)
 
 private val Filler = setOf("fc", "afc", "cf", "sc", "ac", "as", "cd", "ss", "sv", "vfb", "vfl", "rc", "1.", "club", "de", "and")
 
@@ -94,24 +89,18 @@ fun shortCode(name: String): String {
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
-    radius: Dp = 14.dp,
+    radius: Dp = 16.dp,
     border: Color = pal.line,
     borderWidth: Dp = 1.dp,
-    background: Brush = Brush.verticalGradient(listOf(pal.cardTop, pal.cardBottom)),
-    glow: Color? = null,
+    background: Color = pal.card,
     padding: PaddingValues = PaddingValues(16.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(radius)
-    val shadow = when {
-        glow != null -> Modifier.shadow(10.dp, shape, ambientColor = glow, spotColor = glow)
-        !pal.dark -> Modifier.shadow(3.dp, shape, ambientColor = Color(0xFF334155), spotColor = Color(0xFF94A3B8))
-        else -> Modifier
-    }
     Column(
         modifier
-            .then(shadow)
+            .then(if (pal.dark) Modifier else Modifier.shadow(2.dp, shape, ambientColor = Color(0xFF334155), spotColor = Color(0xFF94A3B8)))
             .clip(shape)
             .background(background)
             .border(borderWidth, border, shape)
@@ -121,38 +110,51 @@ fun AppCard(
     )
 }
 
-/** Coloured circle with a team's initials, standing in for a crest. */
+/** Neutral circle with a team's initials, standing in for a crest. */
 @Composable
 fun TeamBadge(name: String, size: Dp = 24.dp) {
-    val color = BadgePalette[abs(name.hashCode()) % BadgePalette.size]
     Box(
-        Modifier.size(size).background(color, CircleShape),
+        Modifier.size(size).background(pal.raised, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(initials(name), color = Color.White, fontSize = (size.value * 0.4f).sp, fontWeight = FontWeight.SemiBold)
+        Text(initials(name), color = pal.muted, fontSize = (size.value * 0.4f).sp, fontWeight = FontWeight.SemiBold)
     }
+}
+
+/** A team's badge and name on one line. */
+@Composable
+fun TeamLine(name: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TeamBadge(name)
+        Spacer(Modifier.width(10.dp))
+        Text(name, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Odds, scores and percentages: bold, with digits of equal width so they line up down a list. */
+@Composable
+fun Figure(text: String, size: Int, modifier: Modifier = Modifier) {
+    Text(
+        text, modifier,
+        fontSize = size.sp, lineHeight = (size * 1.25f).sp, fontWeight = FontWeight.Bold, maxLines = 1,
+        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum", letterSpacing = if (size >= 24) (-0.5).sp else 0.sp),
+    )
 }
 
 @Composable
 fun Pill(
     text: String,
-    color: Color,
-    modifier: Modifier = Modifier,
-    border: Color = Color.Transparent,
-    icon: ImageVector? = null,
-    fill: Color = color.copy(alpha = if (pal.dark) 0.18f else 0.14f),
+    icon: ImageVector,
+    color: Color = pal.text,
+    fill: Color = pal.raised,
+    iconTint: Color = color,
 ) {
     Row(
-        modifier
-            .background(fill, RoundedCornerShape(50))
-            .border(1.dp, border, RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+        Modifier.background(fill, CircleShape).padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        icon?.let {
-            Icon(it, null, tint = color, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(4.dp))
-        }
+        Icon(icon, null, tint = iconTint, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(4.dp))
         Text(text, color = color, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium)
     }
 }
@@ -160,37 +162,26 @@ fun Pill(
 @Composable
 fun ResultChip(result: String) {
     when (result) {
-        "won" -> Pill("Won", if (pal.dark) Color(0xFF34D399) else pal.win, icon = Icons.Rounded.Check)
-        "lost" -> Pill("Lost", if (pal.dark) Color(0xFFF87171) else pal.loss, icon = Icons.Rounded.Close)
-        "void" -> Pill("Void", pal.muted, icon = Icons.Outlined.RemoveCircleOutline)
-        "pending" -> Pill("Pending", pal.muted, icon = Icons.Outlined.Schedule)
+        "won" -> Pill("Won", Icons.Rounded.Check, pal.win, pal.winSoft)
+        "lost" -> Pill("Lost", Icons.Rounded.Close, pal.loss, pal.lossSoft)
+        "void" -> Pill("Void", Icons.Outlined.RemoveCircleOutline, pal.muted)
+        "pending" -> Pill("Pending", Icons.Outlined.Schedule, pal.muted)
     }
 }
 
 @Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier, dot: Boolean = false) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = if (pal.dark) Color(0xFFCBD5E1) else Color(0xFF334155))
-        if (dot) {
-            Spacer(Modifier.width(7.dp))
-            Box(Modifier.size(6.dp).background(pal.cyan, CircleShape))
-        }
-    }
+fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(text.uppercase(), modifier, style = MaterialTheme.typography.labelSmall, color = pal.muted)
 }
 
 // ---- Rings and bars ----
 
 /** Progress ring. A null [percent] draws an empty dashed circle. */
 @Composable
-fun Ring(
-    percent: Int?,
-    color: Color,
-    size: Dp,
-    stroke: Dp,
-    track: Color = color.copy(alpha = if (pal.dark) 0.22f else 0.2f),
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val dash = pal.muted.copy(alpha = 0.55f)
+fun Ring(percent: Int?, size: Dp, stroke: Dp, content: @Composable ColumnScope.() -> Unit) {
+    val meter = pal.meter
+    val track = pal.track
+    val dash = pal.edge
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             val w = stroke.toPx()
@@ -204,7 +195,7 @@ fun Ring(
             } else {
                 drawArc(track, 0f, 360f, false, at, box, style = Stroke(w))
                 if (percent > 0) {
-                    drawArc(color, -90f, 3.6f * percent.coerceAtMost(100), false, at, box, style = Stroke(w, cap = StrokeCap.Butt))
+                    drawArc(meter, -90f, 3.6f * percent.coerceAtMost(100), false, at, box, style = Stroke(w, cap = StrokeCap.Butt))
                 }
             }
         }
@@ -213,56 +204,58 @@ fun Ring(
 }
 
 @Composable
-fun Bar(fraction: Float, brush: Brush, height: Dp = 8.dp, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(height).clip(CircleShape).background(pal.inner)) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(height).clip(CircleShape).background(brush))
+fun Bar(fraction: Float, height: Dp = 8.dp, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(height).clip(CircleShape).background(pal.track)) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(height).clip(CircleShape).background(pal.meter))
     }
 }
 
 // ---- Buttons ----
 
+/** The main action of a card or screen. */
 @Composable
-fun FilledAction(text: String, icon: ImageVector, brush: Brush, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun FilledAction(text: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         modifier
-            .height(44.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(brush)
+            .height(48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(pal.accent)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(icon, null, tint = pal.onAccent, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        Text(text, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(text, color = pal.onAccent, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
+/** A second action. [accent] marks the leading one of a pair, or one that is switched on. */
 @Composable
 fun OutlineAction(
     text: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
-    accent: Color? = null,
+    accent: Boolean = false,
     compact: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(10.dp)
+    val color = if (accent) pal.accent else pal.text
     Row(
         modifier
-            .height(if (compact) 34.dp else 42.dp)
+            .height(if (compact) 36.dp else 44.dp)
             .clip(shape)
-            .background(accent?.copy(alpha = if (pal.dark) 0.14f else 0.06f) ?: if (pal.dark) pal.inner.copy(alpha = 0.6f) else pal.cardTop)
-            .border(1.dp, accent?.copy(alpha = 0.75f) ?: if (pal.dark) Color(0xFF3B475E) else Color(0xFFCBD5E1), shape)
+            .border(1.dp, if (accent) pal.accent else pal.edge, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = if (compact) 10.dp else 6.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = accent ?: pal.text, modifier = Modifier.size(16.dp))
+        Icon(icon, null, tint = color, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(5.dp))
-        Text(text, color = accent ?: pal.text, fontSize = if (compact) 12.5.sp else 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+        Text(text, color = color, fontSize = if (compact) 12.5.sp else 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
     }
 }
 
@@ -274,19 +267,19 @@ fun ThemeToggle(dark: Boolean, onChange: (Boolean) -> Unit) {
         Modifier
             .size(width = 62.dp, height = 34.dp)
             .clip(CircleShape)
-            .background(pal.inner)
+            .background(pal.raised)
             .border(1.dp, pal.line, CircleShape)
             .clickable(role = Role.Switch) { onChange(!dark) }
             .semantics { contentDescription = if (dark) "Switch to light mode" else "Switch to dark mode" },
         contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.offset(x = x).size(28.dp).background(if (dark) Color(0xFF0F172A) else Color.White, CircleShape))
+        Box(Modifier.offset(x = x).size(28.dp).background(if (dark) pal.bg else pal.card, CircleShape))
         Row(Modifier.padding(horizontal = 3.dp)) {
             Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.LightMode, null, tint = if (dark) pal.muted else Color(0xFFF59E0B), modifier = Modifier.size(17.dp))
+                Icon(Icons.Outlined.LightMode, null, tint = if (dark) pal.muted else pal.accent, modifier = Modifier.size(17.dp))
             }
             Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.DarkMode, null, tint = if (dark) Color.White else pal.muted, modifier = Modifier.size(17.dp))
+                Icon(Icons.Outlined.DarkMode, null, tint = if (dark) pal.accent else pal.muted, modifier = Modifier.size(17.dp))
             }
         }
     }

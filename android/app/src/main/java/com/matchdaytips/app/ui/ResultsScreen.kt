@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
@@ -40,8 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,7 +61,7 @@ fun LazyListScope.resultsContent(
     item(key = "record") { RecordCard(record) }
     item(key = "recent") {
         Column(Modifier.padding(top = 8.dp)) {
-            SectionLabel("Recent days", dot = true)
+            SectionLabel("Recent days")
             if (recent.isNotEmpty()) {
                 Spacer(Modifier.height(2.dp))
                 Text("Tap a slip to see how its games ended", color = pal.muted, fontSize = 12.5.sp)
@@ -90,11 +86,11 @@ private fun RecordCard(record: Record?) {
                 val played = (r?.won ?: 0) + (r?.lost ?: 0)
                 val percent = if (played == 0) null else r!!.won * 100 / played
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Ring(percent, slipColor(id), 58.dp, 5.dp) {
-                        Text(percent?.let { "$it%" } ?: "–", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Ring(percent, 58.dp, 5.dp) {
+                        Figure(percent?.let { "$it%" } ?: "–", 14)
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text(title, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
+                    Text(title, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
                     Text(if (played == 0) "none yet" else "${r!!.won}/$played won", color = pal.muted, fontSize = 12.sp)
                 }
             }
@@ -109,7 +105,7 @@ private fun RecordCard(record: Record?) {
                 Text("${record!!.legsWon}/$legs • ${record.legsWon * 100 / legs}%", fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
             }
             Spacer(Modifier.height(8.dp))
-            Bar(record!!.legsWon / legs.toFloat(), Brush.horizontalGradient(listOf(Color(0xFF3B82F6), Color(0xFF10B981))))
+            Bar(record!!.legsWon / legs.toFloat())
         }
     }
 }
@@ -142,10 +138,8 @@ private fun SlipResult(date: String, slip: Slip, initiallyOpen: Boolean) {
                 .padding(horizontal = 16.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(10.dp).background(slipColor(slip.id), CircleShape))
-            Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
-                Text(slip.title, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
+                Text(slip.title, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
                 Text("$won of ${slip.legs.size} won • odds ${odds(slip.totalOdds)}", color = pal.muted, fontSize = 12.5.sp, lineHeight = 17.sp)
             }
             Spacer(Modifier.width(8.dp))
@@ -166,6 +160,7 @@ private fun SlipResult(date: String, slip: Slip, initiallyOpen: Boolean) {
     }
 }
 
+/** How one game of a slip ended. Only a lost game gets a coloured row, so it stands out. */
 @Composable
 private fun GameResult(leg: Leg) {
     val (icon, color, outcome) = when (leg.result) {
@@ -174,12 +169,11 @@ private fun GameResult(leg: Leg) {
         "void" -> Triple(Icons.Outlined.RemoveCircleOutline, pal.muted, "Void")
         else -> Triple(Icons.Filled.Schedule, pal.muted, "Pending")
     }
-    val decided = leg.result == "won" || leg.result == "lost"
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (decided) pal.tint(color, if (pal.dark) 0.2f else 0.11f) else pal.inner)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (leg.result == "lost") pal.lossSoft else pal.raised)
             .padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -189,16 +183,13 @@ private fun GameResult(leg: Leg) {
             Text("${leg.home} vs ${leg.away}", fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
             Text(
                 "${leg.label} • ${if (leg.approxOdds) "~" else ""}${odds(leg.odds)}",
-                color = if (pal.dark) Color(0xFFB6C2D4) else Color(0xFF475569), fontSize = 12.sp, lineHeight = 17.sp,
+                color = pal.muted, fontSize = 12.sp, lineHeight = 17.sp,
             )
         }
         Spacer(Modifier.width(10.dp))
         Column(horizontalAlignment = Alignment.End) {
-            leg.score?.let { Text(it.replace("-", "–"), fontSize = 14.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold) }
-            Text(
-                outcome, fontSize = 12.sp, lineHeight = 17.sp,
-                color = if (!decided) pal.muted else if (pal.dark) (if (leg.result == "won") Color(0xFF34D399) else Color(0xFFF87171)) else color,
-            )
+            leg.score?.let { Figure(it.replace("-", "–"), 15) }
+            Text(outcome, color = color, fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium)
         }
     }
 }

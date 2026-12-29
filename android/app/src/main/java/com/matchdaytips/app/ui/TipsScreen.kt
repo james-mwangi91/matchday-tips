@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -34,9 +33,11 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,8 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,7 +81,7 @@ fun LazyListScope.tipsContent(
     }
     item(key = "slip-header") { SlipHeader(slip) }
     itemsIndexed(slip.legs, key = { i, _ -> "$SLIP_BODY${tips.date}-${slip.id}-$i" }) { _, leg ->
-        LegCard(leg, slipColor(slip.id), now, expandAll)
+        LegCard(leg, now, expandAll)
     }
     item(key = "${SLIP_BODY}copy") { CopySlip(slip, tips.date) }
 }
@@ -91,62 +90,55 @@ fun LazyListScope.tipsContent(
 private fun Hero(tips: Tips) {
     AppCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Pill("TODAY'S AI PICKS", if (pal.dark) Color(0xFFB6C2D4) else Color(0xFF475569), fill = pal.inner)
-            Spacer(Modifier.weight(1f))
-            if (tips.aiReviewed) {
-                Pill("AI Reviewed", pal.cyanText, icon = Icons.Filled.AutoAwesome, border = pal.cyan.copy(alpha = 0.55f))
-            }
+            SectionLabel("Today's AI picks", Modifier.weight(1f))
+            if (tips.aiReviewed) Pill("AI Reviewed", Icons.Filled.AutoAwesome, iconTint = pal.muted)
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         Text(longDate(tips.date).ifBlank { "Today" }, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(3.dp))
         Text("${tips.fixturesScanned} fixtures checked for team news, form and odds", color = pal.muted, fontSize = 13.sp, lineHeight = 18.sp)
     }
 }
 
-/** The day's single safest pick. Dark in both themes, so its text is always light. */
+/** The day's single safest pick. Dark in both themes, so it always reads from the dark palette. */
 @Composable
 private fun BankerCard(slip: Slip, selected: Boolean, onSelect: () -> Unit) {
     val leg = slip.legs.firstOrNull()
-    val ring = Color(0xFF00D2FF)
+    val background = if (pal.dark) DarkPalette.raised else DarkPalette.card
     AppCard(
         Modifier.fillMaxWidth(),
-        background = Brush.linearGradient(
-            if (pal.dark) listOf(Color(0xFF1C2A3E), Color(0xFF17213A)) else listOf(Color(0xFF231F4F), Color(0xFF1E3163)),
-        ),
-        border = ring.copy(alpha = if (selected) 1f else if (pal.dark) 0.45f else 0f),
+        background = background,
+        border = if (selected) DarkPalette.accent else if (pal.dark) DarkPalette.track else background,
         borderWidth = if (selected) 1.5.dp else 1.dp,
-        glow = if (pal.dark) ring else Color(0xFF1E3163),
-        padding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
+        padding = PaddingValues(horizontal = 16.dp, vertical = 15.dp),
         onClick = onSelect,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(
-                    Brush.linearGradient(
-                        if (pal.dark) listOf(Color(0xFF3B6FE0), Color(0xFF8B5CF6)) else listOf(Color(0xFFF7B955), Color(0xFFE08A1E)),
-                    ),
-                ),
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Star, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(slip.title, color = Color(0xFFB79CFF), fontSize = 13.5.sp, fontWeight = FontWeight.Medium)
-                Text(
-                    leg?.label ?: "No banker today", color = Color.White, fontSize = 14.5.sp, lineHeight = 19.sp,
-                    fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                )
-                leg?.let {
-                    Text("${it.home} vs ${it.away}", color = Color(0xFF9FB0C8), fontSize = 12.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        CompositionLocalProvider(LocalPalette provides DarkPalette, LocalContentColor provides DarkPalette.text) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Star, null, tint = pal.accent, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(slip.title, color = pal.muted, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
+                    }
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        leg?.label ?: "No banker today", fontSize = 17.sp, lineHeight = 22.sp, letterSpacing = (-0.2).sp,
+                        fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    )
+                    leg?.let {
+                        Spacer(Modifier.height(2.dp))
+                        Text("${it.home} vs ${it.away}", color = pal.muted, fontSize = 12.5.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
-            }
-            leg?.let {
-                Spacer(Modifier.width(8.dp))
-                Text((if (it.approxOdds) "~" else "") + odds(it.odds), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.width(10.dp))
-                Ring(it.confidence, ring, 54.dp, 5.dp, track = Color(0xFF33476A)) {
-                    Text("${it.confidence}%", color = ring, fontSize = 13.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text("chance", color = Color(0xFF9FD8EA), fontSize = 9.sp, lineHeight = 10.sp)
+                leg?.let {
+                    Spacer(Modifier.width(8.dp))
+                    Figure((if (it.approxOdds) "~" else "") + odds(it.odds), 20)
+                    Spacer(Modifier.width(10.dp))
+                    Ring(it.confidence, 56.dp, 5.dp) {
+                        Figure("${it.confidence}%", 13)
+                        Text("chance", color = pal.muted, fontSize = 9.5.sp, lineHeight = 11.sp)
+                    }
                 }
             }
         }
@@ -155,26 +147,29 @@ private fun BankerCard(slip: Slip, selected: Boolean, onSelect: () -> Unit) {
 
 @Composable
 private fun SlipSelector(slips: List<Slip>, selected: String, onSelect: (String) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SLIP_ORDER.forEach { id ->
             val slip = slips.firstOrNull { it.id == id }
-            val color = slipColor(id)
             val on = id == selected
             val games = slip?.legs?.size ?: 0
             AppCard(
                 Modifier.weight(1f),
-                radius = 10.dp,
-                border = if (on) color else pal.line,
+                radius = 14.dp,
+                border = if (on) pal.accent else pal.line,
                 borderWidth = if (on) 1.5.dp else 1.dp,
-                background = if (on) Brush.verticalGradient(listOf(pal.tint(color, 0.1f), pal.tint(color, 0.2f)))
-                else Brush.verticalGradient(listOf(pal.cardTop, pal.cardBottom)),
-                glow = if (on && pal.dark) color else null,
+                background = if (on) pal.accentSoft else pal.card,
                 padding = PaddingValues(12.dp),
                 onClick = { onSelect(id) },
             ) {
-                Text(slip?.title ?: defaultTitle(id), fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = if (on) color else pal.text, maxLines = 1)
-                Text(slip?.totalOdds?.let { odds(it) } ?: "-", fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = if (on) color else pal.text)
-                Text(if (games == 0) "none today" else "$games game" + if (games == 1) "" else "s", fontSize = 12.sp, color = pal.muted, maxLines = 1)
+                Text(
+                    slip?.title ?: defaultTitle(id), fontSize = 12.5.sp, lineHeight = 16.sp, maxLines = 1,
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, color = if (on) pal.accent else pal.muted,
+                )
+                Figure(slip?.totalOdds?.let { odds(it) } ?: "-", 20)
+                Text(
+                    if (games == 0) "none today" else "$games game" + if (games == 1) "" else "s",
+                    fontSize = 12.sp, lineHeight = 16.sp, color = if (on) pal.text else pal.muted, maxLines = 1,
+                )
             }
         }
     }
@@ -186,23 +181,19 @@ private fun defaultTitle(id: String) = when (id) {
 
 @Composable
 private fun SlipHeader(slip: Slip) {
-    val color = slipColor(slip.id)
-    AppCard(
-        Modifier.fillMaxWidth(),
-        background = if (pal.dark) Brush.linearGradient(listOf(pal.tint(color, 0.2f), pal.cardBottom)) else Brush.verticalGradient(listOf(pal.cardTop, pal.cardBottom)),
-    ) {
+    AppCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(slip.title, style = MaterialTheme.typography.titleLarge)
                 Text(slip.subtitle.replace(" · ", " • "), color = pal.muted, fontSize = 12.5.sp, lineHeight = 18.sp)
-                Spacer(Modifier.height(10.dp))
-                Text("TOTAL ODDS", color = pal.muted, fontSize = 12.sp)
-                Text(odds(slip.totalOdds), fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, color = color)
+                Spacer(Modifier.height(12.dp))
+                SectionLabel("Total odds")
+                Figure(odds(slip.totalOdds), 32)
             }
             slip.winChance?.let {
-                Ring(it, color, 80.dp, 7.dp) {
-                    Text("$it%", fontSize = 20.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, color = color)
-                    Text("to win", fontSize = 12.sp, lineHeight = 14.sp)
+                Ring(it, 80.dp, 7.dp) {
+                    Figure("$it%", 20)
+                    Text("to win", color = pal.muted, fontSize = 12.sp, lineHeight = 14.sp)
                 }
             }
         }
@@ -213,7 +204,7 @@ private fun SlipHeader(slip: Slip) {
 @Composable
 fun SlipBar(slip: Slip) {
     val games = slip.legs.size
-    Column(Modifier.fillMaxWidth().background(if (pal.dark) Color(0xFF1B2737) else pal.nav)) {
+    Column(Modifier.fillMaxWidth().background(pal.card)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "${slip.title} • $games game" + if (games == 1) "" else "s",
@@ -221,38 +212,41 @@ fun SlipBar(slip: Slip) {
             )
             Text("Total Odds", color = pal.muted, fontSize = 13.5.sp)
             Spacer(Modifier.width(6.dp))
-            Text(odds(slip.totalOdds), color = slipColor(slip.id), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Figure(odds(slip.totalOdds), 20)
         }
         HorizontalDivider(color = pal.line)
     }
 }
 
+/** One game of a slip: the match on top, the pick and its price in a strip below. */
 @Composable
-private fun LegCard(leg: Leg, accent: Color, now: Instant, initiallyOpen: Boolean) {
+private fun LegCard(leg: Leg, now: Instant, initiallyOpen: Boolean) {
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
-    AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
-        Row(Modifier.padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(leagueName(leg.league), color = pal.muted, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(8.dp))
-            if (leg.result != "pending") ResultChip(leg.result)
-            else Text(
-                when (phase(leg.kickoff, now)) {
-                    Phase.UPCOMING -> kickoffText(leg.kickoff, now)
-                    Phase.LIVE -> "Started"
-                    Phase.FINISHED -> "Finished"
-                },
-                fontSize = 12.5.sp, fontWeight = FontWeight.Medium,
-            )
+    AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 13.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(leagueName(leg.league), color = pal.muted, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                if (leg.result != "pending") ResultChip(leg.result)
+                else Text(
+                    when (phase(leg.kickoff, now)) {
+                        Phase.UPCOMING -> kickoffText(leg.kickoff, now)
+                        Phase.LIVE -> "Started"
+                        Phase.FINISHED -> "Finished"
+                    },
+                    fontSize = 12.5.sp, fontWeight = FontWeight.Medium,
+                )
+            }
+            Spacer(Modifier.height(11.dp))
+            TeamLine(leg.home)
+            Spacer(Modifier.height(8.dp))
+            TeamLine(leg.away)
         }
-        Spacer(Modifier.height(10.dp))
-        TeamLine(leg.home)
-        Spacer(Modifier.height(7.dp))
-        TeamLine(leg.away)
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { Pill(leg.label, accent) }
+        HorizontalDivider(color = pal.line)
+        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(leg.label, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
-            Text((if (leg.approxOdds) "~" else "") + odds(leg.odds), fontSize = 17.sp, fontWeight = FontWeight.Medium, color = pal.gold)
+            Figure((if (leg.approxOdds) "~" else "") + odds(leg.odds), 18)
             Box(
                 Modifier.size(40.dp).clip(CircleShape).clickable { open = !open },
                 contentAlignment = Alignment.Center,
@@ -260,14 +254,12 @@ private fun LegCard(leg: Leg, accent: Color, now: Instant, initiallyOpen: Boolea
                 Icon(
                     if (open) Icons.Rounded.KeyboardArrowUp else Icons.Outlined.Info,
                     contentDescription = if (open) "Hide details" else "Why this pick?",
-                    tint = if (open) accent else pal.muted, modifier = Modifier.size(20.dp),
+                    tint = if (open) pal.accent else pal.muted, modifier = Modifier.size(20.dp),
                 )
             }
         }
         AnimatedVisibility(visible = open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-            Column(Modifier.padding(top = 4.dp, end = 6.dp, bottom = 6.dp)) {
-                HorizontalDivider(color = pal.line)
-                Spacer(Modifier.height(10.dp))
+            Column(Modifier.fillMaxWidth().background(pal.raised).padding(horizontal = 14.dp, vertical = 13.dp)) {
                 SectionLabel("Why this pick")
                 Spacer(Modifier.height(4.dp))
                 Text(leg.reason, fontSize = 13.5.sp, lineHeight = 19.sp)
@@ -275,21 +267,12 @@ private fun LegCard(leg: Leg, accent: Color, now: Instant, initiallyOpen: Boolea
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Confidence", color = pal.muted, fontSize = 12.sp)
                     Spacer(Modifier.width(10.dp))
-                    Bar(leg.confidence / 100f, Brush.horizontalGradient(listOf(accent, accent)), 6.dp, Modifier.weight(1f))
+                    Bar(leg.confidence / 100f, 6.dp, Modifier.weight(1f))
                     Spacer(Modifier.width(10.dp))
                     Text("${leg.confidence}%", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun TeamLine(name: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TeamBadge(name)
-        Spacer(Modifier.width(9.dp))
-        Text(name, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -301,11 +284,7 @@ private fun CopySlip(slip: Slip, date: String) {
             Text("~ estimated from bookmaker odds; prices may differ slightly.", color = pal.muted, fontSize = 12.sp, lineHeight = 16.sp)
             Spacer(Modifier.height(14.dp))
         }
-        FilledAction(
-            "Copy Slip", Icons.Outlined.ContentCopy,
-            Brush.horizontalGradient(if (pal.dark) listOf(Color(0xFF00CAF6), Color(0xFF2563EB)) else listOf(Color(0xFF2353DC), Color(0xFF1D4ED8))),
-            Modifier.fillMaxWidth(),
-        ) { copySlip(context, slip, date) }
+        FilledAction("Copy Slip", Icons.Outlined.ContentCopy, Modifier.fillMaxWidth()) { copySlip(context, slip, date) }
     }
 }
 

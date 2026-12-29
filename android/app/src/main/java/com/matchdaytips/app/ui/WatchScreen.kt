@@ -24,22 +24,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -109,7 +108,7 @@ fun LazyListScope.watchContent(
     item(key = "header") { PageHeader("Watch", "Champions League & Premier League", dark, onDark) }
 
     if (data.today.isEmpty()) {
-        item(key = "big-games") { SectionLabel("Today's big games", Modifier.padding(top = 4.dp), dot = true) }
+        item(key = "big-games") { SectionLabel("Today's big games", Modifier.padding(top = 4.dp)) }
         item(key = "off-day") {
             OffDay(data.nextDay.map { it.reminder }, reminders, onRemind, data.later.isNotEmpty(), showSchedule, onShowSchedule)
         }
@@ -139,7 +138,7 @@ fun LazyListScope.watchContent(
 }
 
 private fun LazyListScope.upcoming(games: List<WatchGame>, now: Instant, reminders: Set<Reminder>, onRemind: (List<Reminder>) -> Unit) {
-    item(key = "upcoming") { SectionLabel("Upcoming fixtures", Modifier.padding(top = 4.dp), dot = true) }
+    item(key = "upcoming") { SectionLabel("Upcoming fixtures", Modifier.padding(top = 4.dp)) }
     items(games, key = { "up-${it.game.kickoff}-${it.game.home}" }) { g ->
         FixtureCard(g, now, g.reminder in reminders) { onRemind(listOf(g.reminder)) }
     }
@@ -153,14 +152,14 @@ private fun Filters(data: WatchData, filter: WatchFilter, onFilter: (WatchFilter
             Row(
                 Modifier
                     .clip(CircleShape)
-                    .background(if (on) pal.cyan.copy(alpha = 0.2f) else pal.inner.copy(alpha = 0.6f))
-                    .border(1.dp, if (on) pal.cyan.copy(alpha = 0.8f) else pal.line, CircleShape)
+                    .background(if (on) pal.accentSoft else pal.card)
+                    .border(1.dp, if (on) pal.accent else pal.line, CircleShape)
                     .clickable { onFilter(f) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (f == WatchFilter.LIVE) {
-                    Box(Modifier.size(7.dp).background(if (data.live.isEmpty()) pal.muted else pal.loss, CircleShape))
+                    Box(Modifier.size(7.dp).background(if (data.live.isEmpty()) pal.muted else pal.live, CircleShape))
                     Spacer(Modifier.width(6.dp))
                 }
                 Text(
@@ -169,7 +168,7 @@ private fun Filters(data: WatchData, filter: WatchFilter, onFilter: (WatchFilter
                         WatchFilter.LIVE -> "Live • ${data.live.size}"
                         WatchFilter.UPCOMING -> "Upcoming"
                     },
-                    color = if (on) (if (pal.dark) Color(0xFFD9F7FF) else pal.cyanText) else pal.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                    color = if (on) pal.accent else pal.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                 )
             }
         }
@@ -180,43 +179,37 @@ private fun Filters(data: WatchData, filter: WatchFilter, onFilter: (WatchFilter
 private fun LiveCard(item: WatchGame, now: Instant) {
     val g = item.game
     val context = LocalContext.current
-    AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
-        Box(Modifier.fillMaxWidth().height(3.dp).background(Brush.horizontalGradient(listOf(pal.loss, Color(0xFFFB7185), pal.loss))))
-        Column(Modifier.padding(16.dp)) {
+    AppCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel(leagueName(g.league), Modifier.weight(1f))
+            Row(
+                Modifier.background(pal.live, CircleShape).padding(horizontal = 9.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(5.dp).background(Color.White, CircleShape))
+                Spacer(Modifier.width(5.dp))
+                Text("LIVE", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        if (g.away.isBlank()) {
+            Text(g.home, style = MaterialTheme.typography.titleLarge)
+        } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(leagueName(g.league).uppercase(), color = pal.muted, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                Row(
-                    Modifier.background(pal.loss, CircleShape).padding(horizontal = 9.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(5.dp).background(Color.White, CircleShape))
-                    Spacer(Modifier.width(5.dp))
-                    Text("LIVE", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                Side(g.home, Modifier.weight(1f))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("vs", color = pal.muted, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                    if (g.kickoff.isNotBlank()) Text("Kicked off ${kickoffText(g.kickoff, now)}", color = pal.muted, fontSize = 11.5.sp)
                 }
+                Side(g.away, Modifier.weight(1f))
             }
-            Spacer(Modifier.height(14.dp))
-            if (g.away.isBlank()) {
-                Text(g.home, style = MaterialTheme.typography.titleLarge)
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Side(g.home, Modifier.weight(1f))
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("vs", fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                        if (g.kickoff.isNotBlank()) Text("Kicked off ${kickoffText(g.kickoff, now)}", color = pal.muted, fontSize = 11.5.sp)
-                    }
-                    Side(g.away, Modifier.weight(1f))
-                }
-            }
-            ChanceBar(g)
-            Spacer(Modifier.height(16.dp))
-            if (item.link != null) {
-                FilledAction(
-                    item.link.buttonText, Icons.Filled.PlayCircle,
-                    Brush.horizontalGradient(listOf(Color(0xFF4960DC), Color(0xFF2AB0CA))), Modifier.fillMaxWidth(),
-                ) { openLink(context, item.link.url) }
-            } else {
-                Text("No watch link for this game yet", color = pal.muted, fontSize = 12.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            }
+        }
+        ChanceBar(g)
+        Spacer(Modifier.height(16.dp))
+        if (item.link != null) {
+            FilledAction(item.link.buttonText, Icons.Filled.PlayCircle, Modifier.fillMaxWidth()) { openLink(context, item.link.url) }
+        } else {
+            Text("No watch link for this game yet", color = pal.muted, fontSize = 12.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -230,15 +223,15 @@ private fun ChanceBar(g: TopGame) {
     val away = (1 / g.awayOdds / all).toFloat()
     Spacer(Modifier.height(18.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("${(home * 100).toInt()}%", fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
+        Figure("${(home * 100).toInt()}%", 14)
         Text("Win chance before kick-off", color = pal.muted, fontSize = 12.5.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-        Text("${(away * 100).toInt()}%", fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
+        Figure("${(away * 100).toInt()}%", 14)
     }
     Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        Box(Modifier.weight(home).fillMaxHeight().background(Brush.horizontalGradient(listOf(Color(0xFF4F5FE0), Color(0xFF1FB5CC)))))
-        Box(Modifier.weight((1 - home - away).coerceAtLeast(0.01f)).fillMaxHeight().background(pal.inner))
-        Box(Modifier.weight(away).fillMaxHeight().background(Brush.horizontalGradient(listOf(Color(0xFFF87171), Color(0xFFDC3B45)))))
+        Box(Modifier.weight(home).fillMaxHeight().background(pal.meter))
+        Box(Modifier.weight((1 - home - away).coerceAtLeast(0.01f)).fillMaxHeight().background(pal.track))
+        Box(Modifier.weight(away).fillMaxHeight().background(pal.edge))
     }
 }
 
@@ -246,11 +239,11 @@ private fun ChanceBar(g: TopGame) {
 private fun Side(team: String, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(48.dp).background(pal.inner, CircleShape).border(1.dp, pal.line, CircleShape),
+            Modifier.size(52.dp).background(pal.raised, CircleShape),
             contentAlignment = Alignment.Center,
-        ) { Text(shortCode(team), fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
+        ) { Text(shortCode(team), fontWeight = FontWeight.Bold, fontSize = 14.5.sp) }
         Spacer(Modifier.height(6.dp))
-        Text(team, color = pal.muted, fontSize = 12.5.sp, lineHeight = 16.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(team, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -266,21 +259,15 @@ private fun FixtureCard(item: WatchGame, now: Instant, reminded: Boolean?, onRem
         )
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf(g.home, g.away).filter { it.isNotBlank() }.forEach { team ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TeamBadge(team, 22.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(team, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(g.home, g.away).filter { it.isNotBlank() }.forEach { TeamLine(it) }
             }
             if (reminded != null) {
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.width(IntrinsicSize.Max), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     NotifyButton(reminded, "Notify", "Reminder on", Modifier.fillMaxWidth(), compact = true, onRemind)
                     item.link?.let { link ->
-                        OutlineAction("Watch", Icons.Outlined.PlayCircle, Modifier.fillMaxWidth(), accent = pal.cyanText, compact = true) { openLink(context, link.url) }
+                        OutlineAction("Watch", Icons.Outlined.PlayCircle, Modifier.fillMaxWidth(), accent = true, compact = true) { openLink(context, link.url) }
                     }
                 }
             }
@@ -293,8 +280,16 @@ private fun NotifyButton(on: Boolean, off: String, onText: String, modifier: Mod
     OutlineAction(
         if (on) onText else off,
         if (on) Icons.Filled.NotificationsActive else Icons.Outlined.Notifications,
-        modifier, accent = if (on) pal.cyanText else null, compact = compact, onClick = onClick,
+        modifier, accent = on, compact = compact, onClick = onClick,
     )
+
+/** Tones the stadium picture down to the navy of the theme, so its pitch does not read as "won" green. */
+private val StadiumDark = ColorFilter.colorMatrix(
+    ColorMatrix(floatArrayOf(0.13f, 0.26f, 0.06f, 0f, 5f, 0.16f, 0.32f, 0.07f, 0f, 13f, 0.22f, 0.42f, 0.10f, 0f, 26f, 0f, 0f, 0f, 1f, 0f)),
+)
+private val StadiumLight = ColorFilter.colorMatrix(
+    ColorMatrix(floatArrayOf(0.16f, 0.30f, 0.06f, 0f, 41f, 0.18f, 0.36f, 0.08f, 0f, 48f, 0.20f, 0.40f, 0.10f, 0f, 71f, 0f, 0f, 0f, 1f, 0f)),
+)
 
 @Composable
 private fun OffDay(
@@ -307,7 +302,7 @@ private fun OffDay(
 ) {
     AppCard(Modifier.fillMaxWidth()) {
         Image(
-            painterResource(R.drawable.stadium), contentDescription = null,
+            painterResource(R.drawable.stadium), contentDescription = null, colorFilter = if (pal.dark) StadiumDark else StadiumLight,
             modifier = Modifier.align(Alignment.CenterHorizontally).fillMaxWidth(0.82f).height(196.dp),
         )
         Spacer(Modifier.height(12.dp))
@@ -322,7 +317,7 @@ private fun OffDay(
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlineAction(
                     if (showSchedule) "Hide Schedule" else "View Full Schedule", Icons.Outlined.CalendarMonth,
-                    Modifier.weight(1f), accent = pal.cyanText,
+                    Modifier.weight(1f), accent = true,
                 ) { onShowSchedule(!showSchedule) }
                 NotifyButton(next.isNotEmpty() && reminders.containsAll(next), "Notify Me When Live", "Reminders on", Modifier.weight(1f), compact = false) { onRemind(next) }
             }
@@ -332,24 +327,21 @@ private fun OffDay(
 
 @Composable
 private fun NextMatchday(games: List<WatchGame>, now: Instant, onClick: () -> Unit) {
-    AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), onClick = onClick) {
+    AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(14.dp), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                SectionLabel("Next featured matchday", dot = true)
+                SectionLabel("Next featured matchday")
                 Spacer(Modifier.height(3.dp))
                 Text(
                     "${games.size} game${if (games.size == 1) "" else "s"} • ${kickoffDate(games[0].game.kickoff)?.let { dayName(it, now) }.orEmpty()}",
-                    fontSize = 13.5.sp, fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Row(
-                Modifier.clip(RoundedCornerShape(8.dp)).background(pal.inner).border(1.dp, pal.line, RoundedCornerShape(8.dp)).padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TeamBadge(games[0].game.home, 22.dp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TeamBadge(games[0].game.home, 30.dp)
                 Text("vs", fontSize = 11.sp, color = pal.muted, modifier = Modifier.padding(horizontal = 6.dp))
-                TeamBadge(games[0].game.away, 22.dp)
+                TeamBadge(games[0].game.away, 30.dp)
             }
         }
     }

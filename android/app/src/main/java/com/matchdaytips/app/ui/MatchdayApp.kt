@@ -176,7 +176,7 @@ fun AppScreen(
             }
         }
 
-        Column(Modifier.background(pal.nav)) {
+        Column(Modifier.background(pal.card)) {
             config?.ads?.takeIf { it.enabled && it.bannerUnitId.isNotBlank() }?.let { ads ->
                 HorizontalDivider(color = pal.line)
                 Text("SPONSORED", color = pal.muted, fontSize = 8.sp, lineHeight = 10.sp, modifier = Modifier.padding(start = 6.dp, top = 3.dp))
@@ -199,19 +199,19 @@ private fun BottomBar(selected: Int, live: Boolean, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().navigationBarsPadding()) {
         DESTS.forEachIndexed { i, d ->
             val on = i == selected
-            val color = if (on) pal.cyanText else pal.muted
+            val color = if (on) pal.accent else pal.muted
             Column(
                 Modifier.weight(1f).selectable(on, role = Role.Tab) { onSelect(i) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.width(60.dp).height(2.dp).background(if (on) pal.cyan else Color.Transparent))
+                Box(Modifier.width(32.dp).height(3.dp).background(if (on) pal.accent else Color.Transparent, RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)))
                 Spacer(Modifier.height(8.dp))
                 Box {
-                    Icon(d.icon, null, tint = if (on) pal.cyan else color, modifier = Modifier.size(25.dp))
-                    if (i == 1 && live) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(pal.loss, CircleShape))
+                    Icon(d.icon, null, tint = color, modifier = Modifier.size(25.dp))
+                    if (i == 1 && live) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(pal.live, CircleShape))
                 }
                 Spacer(Modifier.height(3.dp))
-                Text(d.label, color = color, fontSize = 12.sp, fontWeight = if (on) FontWeight.Medium else FontWeight.Normal)
+                Text(d.label, color = color, fontSize = 12.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -226,7 +226,7 @@ private fun Banner(text: String, isError: Boolean) {
         fontSize = 13.sp, lineHeight = 18.sp,
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (isError) pal.loss.copy(alpha = 0.12f) else pal.inner, RoundedCornerShape(12.dp))
+            .background(if (isError) pal.lossSoft else pal.raised, RoundedCornerShape(12.dp))
             .padding(12.dp),
     )
 }
