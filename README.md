@@ -28,11 +28,16 @@ GitHub Actions (every day, first try 00:23 Nairobi)
 
 The app holds no API keys. It just reads `data/tips.json` and `data/config.json`.
 
-**Markets**: match winner, double chance, Over/Under 1.5, 2.5 and 3.5, and GG/NG (both teams
-to score). Prices marked "~" in the app are estimates; the free odds feed only carries match
-winner and Over/Under 2.5.
-The Multibet keeps a place for one GG and one Over 2.5 pick; 2 Odds uses one of them when it costs
-almost no win chance.
+**Markets**: Over 0.5, 1.5, 2.5 and 3.5, Under 3.5, double chance (1X, X2, 12), GG (both teams to
+score), and a win for a team with at least a 70% chance. A slip holds at most one Under 3.5. The
+Multibet keeps a place for a GG and an Over 2.5 pick and usually one Over 0.5; 2 Odds uses GG when
+it costs little win chance. Change these in `SLIP_SPECS`, `MIN_WIN_PROB` and `MAX_UNDERS` in
+`tipster/generate.py`.
+
+**Prices**: ones marked "~" are estimates; the free odds feed only carries match winner and Over/Under
+2.5. Checked against real prices for six matches on 29 December 2026, they were within about 3%.
+
+**Results list**: shows the last 3 days (`RECENT_DAYS`); the win rates cover 30.
 
 **Quiet days**: when the 14 main leagues have fewer than 12 games, up to 4 more leagues
 with games that day are added. If there are still fewer than 12,
@@ -125,10 +130,9 @@ change that URL and rebuild.
 
 ## Honest expectations
 
-Replayed on 220 match days since July 2023, using bookmaker probabilities only, the slip rules got
-**72% of single picks** right. Whole slips still won at about the rate their odds imply:
-Safe 28%, 2 Odds 55%, Multibet 7%.
-The Banker (one pick at 1.32–1.42) won about 72% over 1,428 match days since July 2019.
+Replayed on 260 match days since July 2019, using bookmaker probabilities only, the current rules got
+**72% of single picks** right (74% since July 2023). Whole slips won at about the rate their odds
+imply: Banker 73%, Safe 26%, 2 Odds 50%, Multibet 9%.
 
 No model can make accumulators win most of the time. Each extra game multiplies the risk:
 four 80% picks together win only about 41% of the time. The app shows a **win chance** for each

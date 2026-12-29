@@ -103,10 +103,14 @@ WATCH_LEAGUES = ["soccer_uefa_champs_league", "soccer_epl"]
 UPCOMING_DAYS = 14
 
 # "limits" are tried in order: (min legs, max legs, shortest odds, longest odds).
-# The first asks for more games at shorter prices. Replayed on 220 match days since
-# July 2023 (bookmaker probabilities only, no Claude), these rules got 72% of
-# single picks right against 66% for the previous ones, at the same total odds.
-# Whole slips won about as often as before. Looser limits are for days with few games. "include" reserves a place for a market when it fits.
+# The first asks for more games at shorter prices, which gets more single picks
+# right at the same total odds; the looser ones are for days with few games.
+# "include" reserves a place for a market when it fits, "prefer" uses one when it
+# costs little. README.md has the results of replaying these rules.
+MIN_WIN_PROB = 0.70  # a team is only backed to win at this chance or better
+MAX_UNDERS = 1       # Under 3.5 picks allowed on one slip
+RECENT_DAYS = 3      # how far back the app's Results list goes
+
 SLIP_SPECS = [
     {
         # On 1,428 match days from July 2019 the safest pick at 1.32-1.42 won about 72%.
@@ -137,11 +141,11 @@ SLIP_SPECS = [
         "title": "Multibet",
         "subtitle": "5-7 games · total odds 10-20",
         "min_odds": 10.0, "max_odds": 20.0, "include": [("btts", "yes", None), ("totals", "over", 2.5)],
-        "may_use_tomorrow": True,
-        "limits": [(7, 7, 1.2, 1.5), (6, 7, 1.2, 1.6), (5, 7, 1.25, 2.6)],
+        "may_use_tomorrow": True, "prefer": [("totals", "over", 0.5)],
+        "limits": [(7, 7, 1.02, 1.5), (6, 7, 1.02, 1.6), (5, 7, 1.02, 2.6)],
     },
 ]
-INCLUDE_ODDS = (1.2, 1.8)  # prices allowed for a reserved or preferred pick
+INCLUDE_ODDS = (1.02, 1.8)  # prices allowed for a reserved or preferred pick
 # "prefer" uses the first of its markets that fits, as long as the slip keeps this
 # share of its best win chance. On 480 past match days that put GG on two thirds of
 # the 2 Odds slips (from 4%) with no measurable change in how often picks won.
@@ -227,8 +231,13 @@ def fetch_today_odds(api: OddsApi, leagues: list[dict], start: datetime, end: da
 # model fitted to each match's 1X2 and Over/Under 2.5 probabilities.
 # --------------------------------------------------------------------------- #
 
-GOAL_MARGIN = 1.06  # typical bookmaker margin, so estimated odds stay realistic
+# Bookmaker margins, so estimated odds match what bookmakers really offer. Set
+# from real prices for six matches on 29 December 2026; the estimates were then
+# within about 2% of them.
+GOAL_MARGIN = 1.06
+LINE_MARGINS = {("over", 0.5): 1.135, ("over", 1.5): 1.085, ("under", 3.5): 1.05, "btts": 1.075}
 MAX_GOALS = 10
+GOAL_PICKS = [("over", 0.5), ("over", 1.5), ("over", 2.5), ("over", 3.5), ("under", 3.5)]
 
 
 def _pmf(lam: float) -> list[float]:
@@ -256,7 +265,7 @@ def score_probs(lh: float, la: float) -> dict:
     def over(line):
         return 1 - sum(total[: int(line) + 1])
     return {"home": home, "draw": draw, "away": away,
-            "over": {1.5: over(1.5), 2.5: over(2.5), 3.5: over(3.5)},
+            "over": {0.5: over(0.5), 1.5: over(1.5), 2.5: over(2.5), 3.5: over(3.5)},
             "btts": (1 - ph[0]) * (1 - pa[0])}
 
 
@@ -281,8 +290,8 @@ def fit_goals(ph: float, pd: float, pa: float, po25: float) -> tuple[float, floa
 # a little more often than their odds say; the goals model underrates BTTS.
 CALIBRATION = {
     "win": (0.053, 1.068), "double_chance": (-0.044, 1.071), "btts": (0.068, 1.047),
-    ("over", 1.5): (-0.042, 1.085), ("over", 2.5): (-0.006, 1.092), ("over", 3.5): (0.083, 1.233),
-    ("under", 2.5): (0.004, 1.124), ("under", 3.5): (-0.062, 1.092),
+    ("over", 0.5): (-0.239, 1.102), ("over", 1.5): (-0.042, 1.085), ("over", 2.5): (-0.006, 1.092), ("over", 3.5): (0.083, 1.233),
+    ("under", 3.5): (-0.062, 1.092),
 }
 
 
@@ -291,6 +300,16 @@ def calibrated(key, p: float) -> float:
         return p
     a, b = CALIBRATION[key]
     return 1 / (1 + math.exp(-(a + b * math.log(p / (1 - p)))))
+
+
+def fair_price(p: float, margin: float = GOAL_MARGIN) -> float:
+    """A bookmaker-like price for a pick with chance p. The margin is spread the
+    way bookmakers do it: small on near-certain picks, larger on long shots."""
+    lo, hi = 0.3, 1.0
+    for _ in range(40):
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if p ** k + (1 - p) ** k > margin else (lo, k)
+    return 1 / p ** lo
 
 
 def build_candidates(events: list[dict]) -> list[dict]:
@@ -330,7 +349,7 @@ def build_candidates(events: list[dict]) -> list[dict]:
         def add(market, pick, label, probs, prices, approx=False, point=None):
             if len(probs) < 3:  # need a real consensus, not one odd bookmaker
                 return
-            key = (pick, point) if market == "totals" else "win" if pick != "draw" else None
+            key = (pick, point) if market == "totals" else "win"
             p = calibrated(key, sum(probs) / len(probs))
             price = sum(prices) / len(prices)
             cid = f"{ev['id']}|{market}|{pick}" + (f"|{point:g}" if point is not None else "")
@@ -338,10 +357,8 @@ def build_candidates(events: list[dict]) -> list[dict]:
                         "label": label, "market_prob": round(p, 4), "odds": round(price, 2),
                         "approx_odds": approx, "point": point, "books": len(probs)})
 
-        names = {"home": home, "draw": "Draw", "away": away}
-        for side in ("home", "draw", "away"):
-            add("h2h", side, f"{names[side]} to win" if side != "draw" else "Draw",
-                h2h_probs[side], h2h_prices[side])
+        for side, name in (("home", home), ("away", away)):
+            add("h2h", side, f"{name} to win", h2h_probs[side], h2h_prices[side])
 
         # Double chance, priced from the match-result odds (its own market isn't in
         # the bulk odds, so these prices are estimates too).
@@ -358,9 +375,9 @@ def build_candidates(events: list[dict]) -> list[dict]:
                             "point": None, "books": len(h2h_probs["home"])})
 
         for point, sides in totals.items():
-            if point not in (1.5, 2.5, 3.5):  # standard lines only: no pushes, easy to find at any bookmaker
-                continue
             for side in ("over", "under"):
+                if (side, point) not in GOAL_PICKS:
+                    continue
                 add("totals", side, f"{side.title()} {point:g} goals", sides[side][0], sides[side][1],
                     point=point)
 
@@ -373,25 +390,27 @@ def build_candidates(events: list[dict]) -> list[dict]:
             books = len(h2h_probs["home"])
 
             def derived(market, pick, label, prob, point=None):
-                price = 1 / (prob * GOAL_MARGIN)
-                prob = calibrated((pick, point), prob)  # BTTS is corrected before pricing
+                key = "btts" if market == "btts" else (pick, point)
+                prob = calibrated(key, prob)
+                price = fair_price(prob, LINE_MARGINS.get(key, GOAL_MARGIN))
                 suffix = f"|{point:g}" if point is not None else ""
                 out.append({**base, "id": f"{ev['id']}|{market}|{pick}{suffix}", "market": market,
                             "pick": pick, "label": label, "market_prob": round(prob, 4),
                             "odds": round(price, 2), "approx_odds": True,
                             "point": point, "books": books})
 
-            for point in (1.5, 3.5):
+            for side, point in GOAL_PICKS:
                 if point in totals and len(totals[point]["over"][0]) >= 3:
                     continue  # real bookmaker prices already added
-                derived("totals", "over", f"Over {point:g} goals", m["over"][point], point)
-                derived("totals", "under", f"Under {point:g} goals", 1 - m["over"][point], point)
-            gg = calibrated("btts", m["btts"])
-            derived("btts", "yes", "GG (both teams to score)", gg)
-            derived("btts", "no", "NG (both teams won't both score)", 1 - gg)
+                over = m["over"][point]
+                derived("totals", side, f"{side.title()} {point:g} goals", over if side == "over" else 1 - over, point)
+            derived("btts", "yes", "GG (both teams to score)", m["btts"])
 
-    # Keep selections that can sit on a slip: not too short, not long shots.
-    return [c for c in out if 1.15 <= c["odds"] <= 2.6 and c["market_prob"] >= 0.36]
+    # Keep selections that can sit on a slip: not too short, not long shots, and
+    # only strong favourites to win.
+    return [c for c in out
+            if (1.02 if c["point"] == 0.5 else 1.15) <= c["odds"] <= 2.6 and c["market_prob"] >= 0.36
+            and (c["market"] != "h2h" or c["market_prob"] >= MIN_WIN_PROB)]
 
 
 # --------------------------------------------------------------------------- #
@@ -441,14 +460,18 @@ must argue for that exact selection: for a goals line, say why the match will
 finish over (or under) that number of goals. Leave out anything you would not
 back.
 
+The only markets are over 0.5, 1.5, 2.5 and 3.5 goals, under 3.5 goals, double
+chance (1X, X2, 12), both teams to score (GG) and a team to win. A win is only
+offered for a team with at least a 70% chance; back it only if you agree.
+
 The slips are built from many short-priced picks, so most of your picks should
 have odds of 1.15 to 1.50. Cover as many different fixtures as you can, with at
-most three candidates per fixture; aim for 40-55 picks when the day has enough
-games. Use the whole range of markets: match winners, double chance, over/under
-goals and both teams to score (GG). Always include the GG and Over 2.5 picks you
-rate best, up to odds of about 1.80. Between a win and a double chance on the
-same team, back whichever you trust; you may back both. Keep each probability
-honest: a pick you give 75% should win about three times in four."""
+most four candidates per fixture; aim for 45-60 picks when the day has enough
+games. Give most weight to goals (over and GG) and double chance: a slip may
+hold only one under 3.5, so back an under only where it is clearly the best pick
+of the game. Always include the GG and Over 2.5 picks you rate best, up to odds
+of about 1.80. Keep each probability honest: a pick you give 75% should win
+about three times in four."""
 
 
 def candidates_prompt(candidates: list[dict], today_label: str) -> str:
@@ -586,6 +609,8 @@ def score_candidates(candidates: list[dict], review: dict[str, dict]) -> list[di
         # Blend Claude's view with the market: guards against overconfidence on
         # either side and keeps picks the bookmakers also rate.
         p = (c["market_prob"] + r["ai_prob"]) / 2 if r else c["market_prob"]
+        if c["market"] == "h2h" and p < MIN_WIN_PROB:
+            continue  # Claude's view brought it under the bar
         reason = r["reason"] if r else f"Bookmakers rate this at about {c['market_prob']*100:.0f}%."
         scored.append({**c, "prob": round(p, 4), "reason": reason, "ai_prob": r and r["ai_prob"]})
     return scored
@@ -594,27 +619,28 @@ def score_candidates(candidates: list[dict], review: dict[str, dict]) -> list[di
 def _best_fit(pool: list[dict], exclude: set[str], limits: tuple, lo: float, hi: float) -> list[dict] | None:
     """Picks with the highest combined win chance whose odds multiply to lo..hi,
     one per match. Works match by match, keeping the best set of picks for each
-    (number of legs, total odds) reached so far."""
+    (number of legs, total odds, number of Unders) reached so far."""
     min_legs, max_legs, leg_lo, leg_hi = limits
     by_event: dict[str, list[tuple]] = {}
     for c in pool:
         if c["event_id"] not in exclude and leg_lo <= c["odds"] <= leg_hi:
-            by_event.setdefault(c["event_id"], []).append((math.log(c["odds"]), math.log(c["prob"]), c))
+            under = c["market"] == "totals" and c["pick"] == "under"
+            by_event.setdefault(c["event_id"], []).append((math.log(c["odds"]), math.log(c["prob"]), under, c))
     log_lo, log_hi = math.log(lo) - 1e-9, math.log(hi) + 1e-9
-    best: list[dict[int, tuple]] = [{} for _ in range(max_legs + 1)]
-    best[0][0] = (0.0, 0.0, ())
+    best: list[dict[tuple, tuple]] = [{} for _ in range(max_legs + 1)]
+    best[0][0, 0] = (0.0, 0.0, 0, ())
     for options in by_event.values():
         for n in range(max_legs - 1, -1, -1):  # downwards, so a match is used once
-            for log_p, log_odds, legs in list(best[n].values()):
-                for o, p, c in options:
-                    if log_odds + o > log_hi:
+            for log_p, log_odds, unders, legs in list(best[n].values()):
+                for o, p, under, c in options:
+                    if log_odds + o > log_hi or unders + under > MAX_UNDERS:
                         continue
-                    slot = int((log_odds + o) * 200)
+                    slot = (int((log_odds + o) * 200), unders + under)
                     old = best[n + 1].get(slot)
                     if old is None or log_p + p > old[0]:
-                        best[n + 1][slot] = (log_p + p, log_odds + o, legs + (c,))
+                        best[n + 1][slot] = (log_p + p, log_odds + o, unders + under, legs + (c,))
     fits = [v for n in range(min_legs, max_legs + 1) for v in best[n].values() if v[1] >= log_lo]
-    return list(max(fits, key=lambda v: v[0])[2]) if fits else None
+    return list(max(fits, key=lambda v: v[0])[3]) if fits else None
 
 
 def best_slip(pool: list[dict], spec: dict, exclude: set[str], limits: tuple,
@@ -650,16 +676,17 @@ def find_slip(pool: list[dict], spec: dict, used: set[str]) -> list[dict] | None
             for limits in spec["limits"][:2] if include else spec["limits"]:
                 legs = best_slip(pool, spec, exclude, limits, include)
                 if legs:
-                    return preferred_slip(pool, spec, exclude, legs)
+                    return preferred_slip(pool, spec, exclude, include, legs)
     return None
 
 
-def preferred_slip(pool: list[dict], spec: dict, exclude: set[str], legs: list[dict]) -> list[dict]:
+def preferred_slip(pool: list[dict], spec: dict, exclude: set[str], include: list[tuple],
+                   legs: list[dict]) -> list[dict]:
     """The slip with a preferred market on it, if that costs little win chance."""
     floor = PREFER_FLOOR * math.prod(c["prob"] for c in legs)
     for market in spec.get("prefer", []):
         for limits in spec["limits"][:2]:
-            other = best_slip(pool, spec, exclude, limits, [market])
+            other = best_slip(pool, spec, exclude, limits, include + [market])
             if other and math.prod(c["prob"] for c in other) >= floor:
                 return other
     return legs
@@ -803,6 +830,12 @@ def settle(api: OddsApi | None, history: list[dict], now: datetime) -> None:
             slip["status"] = slip_status(slip["legs"])
 
 
+def recent_days(history: list[dict], today) -> list[dict]:
+    """Finished days for the app's Results list, newest first."""
+    oldest = (today - timedelta(days=RECENT_DAYS)).isoformat()
+    return [d for d in reversed(history) if oldest <= d["date"] < today.isoformat()]
+
+
 def track_record(history: list[dict], days: int = 30) -> dict:
     record = {"days": days, "slips": {}, "legsWon": 0, "legsLost": 0}
     picks = {}  # a pick on several slips, or on two days' slips, counts once
@@ -858,7 +891,7 @@ def main(argv: list[str] | None = None) -> int:
         earlier = [d for d in history if d["date"] != date_key]
         settle(api, earlier, now)
         published["record"] = track_record(earlier)
-        published["recent"] = list(reversed(earlier[-7:]))
+        published["recent"] = recent_days(earlier, local_today)
         if api and (games := upcoming_games(api, end)) is not None:
             published["upcoming"] = games
         write_json(TIPS_FILE, published, 2)
@@ -920,7 +953,7 @@ def main(argv: list[str] | None = None) -> int:
         "topGames": top_games(events),
         "upcoming": upcoming_games(api, end) or [],
         "record": track_record(history[:-1]),
-        "recent": list(reversed(history[-8:-1])),
+        "recent": recent_days(history, local_today),
     }
     write_json(TIPS_FILE, tips, 2)
     write_json(HISTORY_FILE, history, 1)
