@@ -497,23 +497,23 @@
     "slips": {
       "safe": {
         "won": 4,
-        "lost": 6
+        "lost": 8
       },
       "double": {
         "won": 4,
-        "lost": 7
+        "lost": 8
       },
       "multi": {
         "won": 0,
-        "lost": 8
+        "lost": 10
       },
       "banker": {
-        "won": 1,
+        "won": 2,
         "lost": 0
       }
     },
-    "legsWon": 57,
-    "legsLost": 29
+    "legsWon": 66,
+    "legsLost": 39
   },
   "recent": [
     {
@@ -541,12 +541,13 @@
               "marketProb": 71,
               "aiProb": 73,
               "reason": "Spurs have struggled to score and won only 1-0 on Boxing Day, while Brighton have one of the league's best defences. Four goals looks a stretch.",
-              "result": "pending"
+              "result": "won",
+              "score": "1-1"
             }
           ],
           "totalOdds": 1.33,
           "winChance": 72,
-          "status": "pending"
+          "status": "won"
         },
         {
           "id": "safe",
@@ -570,7 +571,8 @@
               "marketProb": 71,
               "aiProb": 73,
               "reason": "Spurs have struggled to score and won only 1-0 on Boxing Day, while Brighton have one of the league's best defences. Four goals looks a stretch.",
-              "result": "pending"
+              "result": "won",
+              "score": "1-1"
             },
             {
               "eventId": "d81204c5ccbb5c398f828485430bd212",
@@ -589,7 +591,8 @@
               "marketProb": 77,
               "aiProb": 79,
               "reason": "Bristol City have failed to score in 10 matches this season and are without attackers Scott Twine and Lorent Tolaj, so a tight game is likely.",
-              "result": "pending"
+              "result": "won",
+              "score": "0-3"
             },
             {
               "eventId": "99af2e7079e930122d2be1d425da4bb7",
@@ -608,7 +611,8 @@
               "marketProb": 75,
               "aiProb": 77,
               "reason": "Burnley have the division's worst defence with 45 conceded in 23 games, and Lincoln beat them 4-1 in October. Two goals should come.",
-              "result": "pending"
+              "result": "lost",
+              "score": "1-0"
             },
             {
               "eventId": "9ff1eae910f9d622906b6d019f1a6569",
@@ -627,7 +631,8 @@
               "marketProb": 78,
               "aiProb": 79,
               "reason": "West Brom are chasing promotion and face the bottom club, so they could reach two goals on their own.",
-              "result": "pending"
+              "result": "won",
+              "score": "0-6"
             },
             {
               "eventId": "bcbe960e6a5b39536305f784e72be6c9",
@@ -646,12 +651,13 @@
               "marketProb": 83,
               "aiProb": 85,
               "reason": "Everton are winless in seven league games and lost 2-0 at home to Sunderland last time out. City should at least draw.",
-              "result": "pending"
+              "result": "won",
+              "score": "0-0"
             }
           ],
           "totalOdds": 3.01,
           "winChance": 28,
-          "status": "pending"
+          "status": "lost"
         },
         {
           "id": "double",
@@ -675,7 +681,8 @@
               "marketProb": 77,
               "aiProb": 79,
               "reason": "Casa Pia have only 10 goals in 15 league games and one in their last four at home, which points to a low score.",
-              "result": "pending"
+              "result": "lost",
+              "score": "2-2"
             },
             {
               "eventId": "f5387f42bf1e682bd490c4fd05c42f4b",
@@ -694,12 +701,13 @@
               "marketProb": 62,
               "aiProb": 63,
               "reason": "Both sides have scored in five of the last six Lisbon derbies, and both arrive in winning form.",
-              "result": "pending"
+              "result": "won",
+              "score": "3-1"
             }
           ],
           "totalOdds": 1.9,
           "winChance": 49,
-          "status": "pending"
+          "status": "lost"
         },
         {
           "id": "multi",
@@ -723,7 +731,8 @@
               "marketProb": 77,
               "aiProb": 79,
               "reason": "Leeds have failed to score in five of nine away games and Hull are missing striker Oli McBurnie, so four goals is unlikely.",
-              "result": "pending"
+              "result": "lost",
+              "score": "0-5"
             },
             {
               "eventId": "329f6584171248cf65e86ad42b7934fb",
@@ -742,7 +751,8 @@
               "marketProb": 57,
               "aiProb": 60,
               "reason": "Norwich have conceded in each of their last eight, and Matty Godden is in scoring form for Charlton. Norwich should score at home too.",
-              "result": "pending"
+              "result": "lost",
+              "score": "1-0"
             },
             {
               "eventId": "dd1720cb77d181b17fd0b9da9685f471",
@@ -761,7 +771,8 @@
               "marketProb": 57,
               "aiProb": 58,
               "reason": "Both teams come off high-scoring draws, Watford 4-4 and Wolves 2-2, and neither defence looked secure.",
-              "result": "pending"
+              "result": "lost",
+              "score": "0-0"
             },
             {
               "eventId": "052cf565c951029b5c3a3fb75ba31b62",
@@ -780,7 +791,8 @@
               "marketProb": 74,
               "aiProb": 74,
               "reason": "Sheffield United have conceded in nine of their last ten away league games, and Derby are missing several defenders. Two goals looks a fair ask.",
-              "result": "pending"
+              "result": "won",
+              "score": "2-2"
             },
             {
               "eventId": "4ab02caf3f250a3f93f2bef187c94082",
@@ -799,7 +811,8 @@
               "marketProb": 77,
               "aiProb": 76,
               "reason": "The market expects a tight game at The Den. Portsmouth's 4-4 with Watford looks a one-off, as they had recently lost just 1-0 at Middlesbrough.",
-              "result": "pending"
+              "result": "lost",
+              "score": "4-2"
             },
             {
               "eventId": "da614c397d7e606863247ea98b998b13",
@@ -818,7 +831,8 @@
               "marketProb": 75,
               "aiProb": 78,
               "reason": "Fifth-placed Birmingham host a Cardiff side with one away win in 11 and centre-backs Will Fish and Dylan Lawlor missing.",
-              "result": "pending"
+              "result": "lost",
+              "score": "3-4"
             },
             {
               "eventId": "3cbc4bf7f4501bec1088b15aa1fd19e7",
@@ -837,12 +851,13 @@
               "marketProb": 62,
               "aiProb": 69,
               "reason": "Southampton are unbeaten at home with nine wins and two draws from 11. West Ham are missing Jarrod Bowen and several others.",
-              "result": "pending"
+              "result": "lost",
+              "score": "0-3"
             }
           ],
           "totalOdds": 10.06,
           "winChance": 7,
-          "status": "pending"
+          "status": "lost"
         }
       ]
     },
@@ -921,7 +936,8 @@
               "marketProb": 71,
               "aiProb": 75,
               "reason": "Spurs games have been tight, with nine of ten under 2.5, and several of their attackers are injured.",
-              "result": "pending"
+              "result": "won",
+              "score": "1-1"
             },
             {
               "eventId": "11f8dde7b5944d106be79aee8c88f4db",
@@ -940,7 +956,8 @@
               "marketProb": 77,
               "aiProb": 79,
               "reason": "Both defences concede around a goal a game or less, and Hull's midfield and attack are hit by absences.",
-              "result": "pending"
+              "result": "lost",
+              "score": "0-5"
             },
             {
               "eventId": "052cf565c951029b5c3a3fb75ba31b62",
@@ -959,7 +976,8 @@
               "marketProb": 75,
               "aiProb": 77,
               "reason": "Derby are hard to beat right now and Sheffield United have just won 1-0, so four goals looks unlikely.",
-              "result": "pending"
+              "result": "lost",
+              "score": "2-2"
             },
             {
               "eventId": "bcbe960e6a5b39536305f784e72be6c9",
@@ -978,12 +996,13 @@
               "marketProb": 82,
               "aiProb": 83,
               "reason": "Everton have not won in seven league games and City have not lost in seven.",
-              "result": "pending"
+              "result": "won",
+              "score": "0-0"
             }
           ],
           "totalOdds": 3.01,
           "winChance": 28,
-          "status": "pending"
+          "status": "lost"
         },
         {
           "id": "double",
@@ -1057,7 +1076,8 @@
               "marketProb": 69,
               "aiProb": 75,
               "reason": "Casa Pia have not won any of their seven home league games and have scored only twice in them.",
-              "result": "pending"
+              "result": "won",
+              "score": "2-2"
             },
             {
               "eventId": "dd1720cb77d181b17fd0b9da9685f471",
@@ -1076,7 +1096,8 @@
               "marketProb": 57,
               "aiProb": 59,
               "reason": "Watford have let in 42 goals in 23 games, and Wolves have just drawn 2-2 with Armstrong and Mane in form.",
-              "result": "pending"
+              "result": "lost",
+              "score": "0-0"
             },
             {
               "eventId": "d81204c5ccbb5c398f828485430bd212",
@@ -1095,7 +1116,8 @@
               "marketProb": 70,
               "aiProb": 72,
               "reason": "Bristol City have gone since October without a win and are missing Twine and Tolaj.",
-              "result": "pending"
+              "result": "won",
+              "score": "0-3"
             },
             {
               "eventId": "99af2e7079e930122d2be1d425da4bb7",
@@ -1114,7 +1136,8 @@
               "marketProb": 73,
               "aiProb": 75,
               "reason": "Lincoln have just kept a clean sheet against West Brom and Burnley are struggling, so a high score is unlikely.",
-              "result": "pending"
+              "result": "won",
+              "score": "1-0"
             },
             {
               "eventId": "9ff1eae910f9d622906b6d019f1a6569",
@@ -1133,7 +1156,8 @@
               "marketProb": 69,
               "aiProb": 73,
               "reason": "West Brom's recent results include a 2-0 and a 0-0, and Preston are unlikely to add many goals.",
-              "result": "pending"
+              "result": "lost",
+              "score": "0-6"
             },
             {
               "eventId": "f5387f42bf1e682bd490c4fd05c42f4b",
@@ -1152,12 +1176,13 @@
               "marketProb": 61,
               "aiProb": 61,
               "reason": "Both teams have scored in about four of Sporting's last five, and Benfica rarely fail to score.",
-              "result": "pending"
+              "result": "won",
+              "score": "3-1"
             }
           ],
           "totalOdds": 10.0,
           "winChance": 7,
-          "status": "pending"
+          "status": "lost"
         }
       ]
     },
