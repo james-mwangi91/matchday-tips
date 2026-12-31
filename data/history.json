@@ -2876,12 +2876,13 @@
       "marketProb": 72,
       "aiProb": 75,
       "reason": "Estoril scored only six goals in their first 12 league games, and Alverca lost their last match 1-0. Four goals looks a stretch.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      }
     ],
     "totalOdds": 1.35,
     "winChance": 73,
-    "status": "pending"
+    "status": "won"
    },
    {
     "id": "safe",
@@ -2905,7 +2906,8 @@
       "marketProb": 82,
       "aiProb": 83,
       "reason": "Coventry's league games average more than three goals, with 37 conceded in 17, and Brentford have scored 29.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-3"
      },
      {
       "eventId": "7173e037440dfe4d2677523af25d7a9c",
@@ -2924,7 +2926,8 @@
       "marketProb": 74,
       "aiProb": 74,
       "reason": "Newcastle's last five league results listed before this game were all wins or defeats, so a decisive result suits their pattern.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-2"
      },
      {
       "eventId": "d7690d3de319809afb38e627cffedcf4",
@@ -2943,7 +2946,8 @@
       "marketProb": 80,
       "aiProb": 80,
       "reason": "Aberdeen's games average close to three goals and their last one finished 3-2, while Motherwell scored at Celtic on Saturday.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      },
      {
       "eventId": "ff10d6d866152ad58b51dba063e53230",
@@ -2962,7 +2966,8 @@
       "marketProb": 80,
       "aiProb": 81,
       "reason": "St Mirren's league games average more than three goals and they lost 3-2 at Dundee on Saturday. Hibs also concede regularly.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-0"
      },
      {
       "eventId": "9d9180226dc7290c9f2031a598678ed0",
@@ -2981,12 +2986,13 @@
       "marketProb": 72,
       "aiProb": 75,
       "reason": "Estoril scored only six goals in their first 12 league games, and Alverca lost their last match 1-0. Four goals looks a stretch.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      }
     ],
     "totalOdds": 3.01,
     "winChance": 29,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "double",
@@ -3010,7 +3016,8 @@
       "marketProb": 60,
       "aiProb": 57,
       "reason": "Palace scored against Arsenal on Sunday, while Bournemouth have 22 goals and 23 conceded in 17 games, so both ends should see chances.",
-      "result": "pending"
+      "result": "lost",
+      "score": "0-2"
      },
      {
       "eventId": "9c2249676e25040a6e28e430b8067ed3",
@@ -3029,12 +3036,13 @@
       "marketProb": 82,
       "aiProb": 82,
       "reason": "Chelsea scored three at Coventry on Sunday and face an Ipswich side with a goal difference of about minus 17.",
-      "result": "pending"
+      "result": "won",
+      "score": "0-4"
      }
     ],
     "totalOdds": 1.86,
     "winChance": 48,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "multi",
@@ -3058,7 +3066,8 @@
       "marketProb": 70,
       "aiProb": 71,
       "reason": "Fulham have scored only 15 goals in 17 league games, so a high total would need Arsenal to do nearly all the scoring.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-2"
      },
      {
       "eventId": "59173e89b34c91bdb63264dfe7bc8d44",
@@ -3077,7 +3086,8 @@
       "marketProb": 79,
       "aiProb": 79,
       "reason": "Brentford are 7th with only 17 goals conceded, while Coventry are 16th and have let in 37 in 17 games.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-3"
      },
      {
       "eventId": "7173e037440dfe4d2677523af25d7a9c",
@@ -3096,7 +3106,8 @@
       "marketProb": 74,
       "aiProb": 74,
       "reason": "Newcastle's last five league results listed before this game were all wins or defeats, so a decisive result suits their pattern.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-2"
      },
      {
       "eventId": "d7690d3de319809afb38e627cffedcf4",
@@ -3115,7 +3126,8 @@
       "marketProb": 60,
       "aiProb": 59,
       "reason": "Aberdeen have conceded 34 in 20 league games but scored three last time out, and Motherwell found the net at Celtic.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      },
      {
       "eventId": "ff10d6d866152ad58b51dba063e53230",
@@ -3134,7 +3146,8 @@
       "marketProb": 57,
       "aiProb": 58,
       "reason": "St Mirren have conceded 41 in 20 league games and their last match had five goals, while Hibs have let in 30 in 18.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-0"
      },
      {
       "eventId": "e7ff75466d68b3ed4cf5991364aaf453",
@@ -3153,7 +3166,8 @@
       "marketProb": 81,
       "aiProb": 80,
       "reason": "Kilmarnock have conceded 38 in 19 league games, including four against Rangers on Saturday, and their matches average over three goals.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "9d9180226dc7290c9f2031a598678ed0",
@@ -3172,11 +3186,285 @@
       "marketProb": 63,
       "aiProb": 66,
       "reason": "Estoril are bottom with six points, while Alverca are ninth with 18 and only need to avoid defeat.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      }
     ],
     "totalOdds": 10.01,
     "winChance": 7,
+    "status": "lost"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "slips": [
+   {
+    "id": "banker",
+    "title": "Banker of the Day",
+    "subtitle": "1 game · odds about 1.35",
+    "legs": [
+     {
+      "eventId": "dc5c1f7c4ce632bb40e429bbfd4518cc",
+      "sportKey": "soccer_saudi_arabia_pro_league",
+      "league": "Saudi Pro League",
+      "home": "Al-Kholood",
+      "away": "Al-Hazem",
+      "kickoff": "2026-12-31T15:10:00Z",
+      "market": "double_chance",
+      "pick": "1X",
+      "point": null,
+      "label": "Al-Kholood or draw",
+      "odds": 1.26,
+      "approxOdds": true,
+      "confidence": 73,
+      "marketProb": 72,
+      "aiProb": 74,
+      "reason": "Al-Kholood are eighth and unbeaten in five league games. Al-Hazem have lost four of their last five away.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.26,
+    "winChance": 73,
+    "status": "pending"
+   },
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "404759627d9353d918fa7f6c73843fc3",
+      "sportKey": "soccer_australia_aleague",
+      "league": "A-League",
+      "home": "Central Coast Mariners",
+      "away": "Melbourne City",
+      "kickoff": "2026-12-31T08:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.53,
+      "approxOdds": true,
+      "confidence": 64,
+      "marketProb": 63,
+      "aiProb": 64,
+      "reason": "City have conceded only about eight goals all season and recently kept three clean sheets in a row, which should hold the total to three or fewer.",
+      "result": "pending"
+     },
+     {
+      "eventId": "f7f562bed8d43042b53c0fab117a9f23",
+      "sportKey": "soccer_saudi_arabia_pro_league",
+      "league": "Saudi Pro League",
+      "home": "Al-Ettifaq",
+      "away": "Al-Fayha",
+      "kickoff": "2026-12-31T13:10:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.2,
+      "approxOdds": true,
+      "confidence": 81,
+      "marketProb": 81,
+      "aiProb": 81,
+      "reason": "Both teams concede regularly, with 53 let in between them in 16 rounds, so two goals should be within reach.",
+      "result": "pending"
+     },
+     {
+      "eventId": "dc5c1f7c4ce632bb40e429bbfd4518cc",
+      "sportKey": "soccer_saudi_arabia_pro_league",
+      "league": "Saudi Pro League",
+      "home": "Al-Kholood",
+      "away": "Al-Hazem",
+      "kickoff": "2026-12-31T15:10:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 2.5,
+      "label": "Over 2.5 goals",
+      "odds": 1.66,
+      "approxOdds": false,
+      "confidence": 57,
+      "marketProb": 56,
+      "aiProb": 57,
+      "reason": "Al-Hazem conceded 12 goals in their last five away games, and Al-Kholood's defence is not tight either.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.05,
+    "winChance": 29,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "fa8c1cc558cd781c039dcc755a0e91ae",
+      "sportKey": "soccer_saudi_arabia_pro_league",
+      "league": "Saudi Pro League",
+      "home": "Al-Ittihad",
+      "away": "Al-Taawoun",
+      "kickoff": "2026-12-31T17:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 3.5,
+      "label": "Over 3.5 goals",
+      "odds": 2.23,
+      "approxOdds": false,
+      "confidence": 40,
+      "marketProb": 41,
+      "aiProb": 39,
+      "reason": "Al-Ittihad score steadily at home against a side in 16th, so four goals can happen. It is a long shot, as most previews expect two or three.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 2.23,
+    "winChance": 40,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [
+     {
+      "eventId": "9db614aa2f2d00917bc7e7b8f09b820c",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Derby County",
+      "away": "Blackburn Rovers",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "btts",
+      "pick": "yes",
+      "point": null,
+      "label": "GG (both teams to score)",
+      "odds": 1.69,
+      "approxOdds": true,
+      "confidence": 55,
+      "marketProb": 56,
+      "aiProb": 54,
+      "reason": "The sides look evenly matched, Derby's last game was 2-2, and 1-1 is a common forecast.",
+      "result": "pending"
+     },
+     {
+      "eventId": "8cc0bbc69d1a1b718352a3202ab8fee9",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Bristol City",
+      "away": "West Ham United",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 2.5,
+      "label": "Over 2.5 goals",
+      "odds": 1.71,
+      "approxOdds": false,
+      "confidence": 55,
+      "marketProb": 55,
+      "aiProb": 55,
+      "reason": "West Ham are among the league's top scorers and put three past Southampton, and Bristol City's form is poor.",
+      "result": "pending"
+     },
+     {
+      "eventId": "5fb2429c81f14e98a729e6f7f5019f53",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Swansea City",
+      "away": "Charlton Athletic",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 0.5,
+      "label": "Over 0.5 goals",
+      "odds": 1.03,
+      "approxOdds": true,
+      "confidence": 95,
+      "marketProb": 95,
+      "aiProb": 95,
+      "reason": "Swansea's recent games have had goals, and they face a Charlton team short of players.",
+      "result": "pending"
+     },
+     {
+      "eventId": "0fa2c3a662fc40fbde07bccb020dac70",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Birmingham City",
+      "away": "Portsmouth",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.29,
+      "approxOdds": true,
+      "confidence": 76,
+      "marketProb": 75,
+      "aiProb": 78,
+      "reason": "Birmingham have scored two or more in nine of their last 10, which would cover this line on its own.",
+      "result": "pending"
+     },
+     {
+      "eventId": "464abd87432358deb60b0523b305bb33",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Norwich City",
+      "away": "Lincoln City",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.44,
+      "approxOdds": true,
+      "confidence": 69,
+      "marketProb": 68,
+      "aiProb": 70,
+      "reason": "Norwich won their last game 1-0, Lincoln lost theirs 1-0, and Lincoln have not scored in two, so a 2-0 type of result fits.",
+      "result": "pending"
+     },
+     {
+      "eventId": "1bc2adecf74f1d68e8e32c5d96fdba5b",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "West Bromwich Albion",
+      "away": "Stoke City",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.35,
+      "approxOdds": true,
+      "confidence": 71,
+      "marketProb": 71,
+      "aiProb": 72,
+      "reason": "West Brom's defence was torn apart on Tuesday and Stoke miss Maksym Talovierov at the back, so two goals looks fair.",
+      "result": "pending"
+     },
+     {
+      "eventId": "034a89f890744ec2a0a8d455e3990c1f",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Burnley",
+      "away": "Sheffield United",
+      "kickoff": "2027-01-01T17:30:00Z",
+      "market": "double_chance",
+      "pick": "X2",
+      "point": null,
+      "label": "Sheffield United or draw",
+      "odds": 1.34,
+      "approxOdds": true,
+      "confidence": 71,
+      "marketProb": 70,
+      "aiProb": 72,
+      "reason": "Burnley have won only three of 24 league games, and Sheffield United beat them 3-0 in December.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 10.0,
+    "winChance": 8,
     "status": "pending"
    }
   ]
