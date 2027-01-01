@@ -3221,12 +3221,13 @@
       "marketProb": 72,
       "aiProb": 74,
       "reason": "Al-Kholood are eighth and unbeaten in five league games. Al-Hazem have lost four of their last five away.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-3"
      }
     ],
     "totalOdds": 1.26,
     "winChance": 73,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "safe",
@@ -3250,7 +3251,8 @@
       "marketProb": 63,
       "aiProb": 64,
       "reason": "City have conceded only about eight goals all season and recently kept three clean sheets in a row, which should hold the total to three or fewer.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-5"
      },
      {
       "eventId": "f7f562bed8d43042b53c0fab117a9f23",
@@ -3269,7 +3271,8 @@
       "marketProb": 81,
       "aiProb": 81,
       "reason": "Both teams concede regularly, with 53 let in between them in 16 rounds, so two goals should be within reach.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "dc5c1f7c4ce632bb40e429bbfd4518cc",
@@ -3288,12 +3291,13 @@
       "marketProb": 56,
       "aiProb": 57,
       "reason": "Al-Hazem conceded 12 goals in their last five away games, and Al-Kholood's defence is not tight either.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-3"
      }
     ],
     "totalOdds": 3.05,
     "winChance": 29,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "double",
@@ -3317,12 +3321,13 @@
       "marketProb": 41,
       "aiProb": 39,
       "reason": "Al-Ittihad score steadily at home against a side in 16th, so four goals can happen. It is a long shot, as most previews expect two or three.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-2"
      }
     ],
     "totalOdds": 2.23,
     "winChance": 40,
-    "status": "pending"
+    "status": "won"
    },
    {
     "id": "multi",
@@ -3464,6 +3469,298 @@
      }
     ],
     "totalOdds": 10.0,
+    "winChance": 8,
+    "status": "pending"
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "slips": [
+   {
+    "id": "banker",
+    "title": "Banker of the Day",
+    "subtitle": "1 game · odds about 1.35",
+    "legs": [
+     {
+      "eventId": "13207f9928ae7f8b9c7649a7cd22d9db",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Leeds United",
+      "away": "Everton",
+      "kickoff": "2027-01-01T20:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.33,
+      "approxOdds": true,
+      "confidence": 73,
+      "marketProb": 72,
+      "aiProb": 74,
+      "reason": "Leeds come in off a 5-0 win with Calvert-Lewin on 11 league goals, and Everton have Grealish back to help them contribute.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.33,
+    "winChance": 73,
+    "status": "pending"
+   },
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "0fa2c3a662fc40fbde07bccb020dac70",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Birmingham City",
+      "away": "Portsmouth",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.3,
+      "approxOdds": true,
+      "confidence": 75,
+      "marketProb": 73,
+      "aiProb": 76,
+      "reason": "Birmingham's last game finished 3-4 and Portsmouth's finished 4-2, so two goals here is a modest ask.",
+      "result": "pending"
+     },
+     {
+      "eventId": "5fb2429c81f14e98a729e6f7f5019f53",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Swansea City",
+      "away": "Charlton Athletic",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.21,
+      "approxOdds": true,
+      "confidence": 80,
+      "marketProb": 80,
+      "aiProb": 79,
+      "reason": "Charlton concede about 1.9 goals a game away, and Swansea's last match finished 2-2.",
+      "result": "pending"
+     },
+     {
+      "eventId": "464abd87432358deb60b0523b305bb33",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Norwich City",
+      "away": "Lincoln City",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "double_chance",
+      "pick": "1X",
+      "point": null,
+      "label": "Norwich City or draw",
+      "odds": 1.15,
+      "approxOdds": true,
+      "confidence": 83,
+      "marketProb": 82,
+      "aiProb": 85,
+      "reason": "Norwich are unbeaten in 13 games, while Lincoln are 20th and have lost five of their last six away.",
+      "result": "pending"
+     },
+     {
+      "eventId": "876fa4d62384387aca6823494816dd84",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Watford",
+      "away": "Queens Park Rangers",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.25,
+      "approxOdds": true,
+      "confidence": 78,
+      "marketProb": 77,
+      "aiProb": 78,
+      "reason": "Both defences are hit by injuries, with QPR missing Dunne, Cirkin and Clarke-Salter, and QPR's last game finished 2-2.",
+      "result": "pending"
+     },
+     {
+      "eventId": "13207f9928ae7f8b9c7649a7cd22d9db",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Leeds United",
+      "away": "Everton",
+      "kickoff": "2027-01-01T20:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.33,
+      "approxOdds": true,
+      "confidence": 73,
+      "marketProb": 72,
+      "aiProb": 74,
+      "reason": "Leeds come in off a 5-0 win with Calvert-Lewin on 11 league goals, and Everton have Grealish back to help them contribute.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.01,
+    "winChance": 28,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "3db4d9ab526996b32653b5a59ab623f0",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Millwall",
+      "away": "Wolverhampton Wanderers",
+      "kickoff": "2027-01-01T12:30:00Z",
+      "market": "btts",
+      "pick": "yes",
+      "point": null,
+      "label": "GG (both teams to score)",
+      "odds": 1.67,
+      "approxOdds": true,
+      "confidence": 57,
+      "marketProb": 57,
+      "aiProb": 57,
+      "reason": "Both scored in the 1-1 draw on 12 December. Millwall are in scoring form and Wolves have defenders missing, though Adam Armstrong's ban hurts the visitors.",
+      "result": "pending"
+     },
+     {
+      "eventId": "8cc0bbc69d1a1b718352a3202ab8fee9",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Bristol City",
+      "away": "West Ham United",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "double_chance",
+      "pick": "X2",
+      "point": null,
+      "label": "West Ham United or draw",
+      "odds": 1.15,
+      "approxOdds": true,
+      "confidence": 83,
+      "marketProb": 82,
+      "aiProb": 83,
+      "reason": "West Ham are sixth and won 3-0 at Southampton on Tuesday. Bristol City are 23rd and winless in 11.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.92,
+    "winChance": 47,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [
+     {
+      "eventId": "9db614aa2f2d00917bc7e7b8f09b820c",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Derby County",
+      "away": "Blackburn Rovers",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "double_chance",
+      "pick": "1X",
+      "point": null,
+      "label": "Derby County or draw",
+      "odds": 1.36,
+      "approxOdds": true,
+      "confidence": 70,
+      "marketProb": 69,
+      "aiProb": 72,
+      "reason": "Derby are unbeaten in seven league games and at home, and they held Sheffield United 2-2 on Tuesday.",
+      "result": "pending"
+     },
+     {
+      "eventId": "f965485de2969e890fa437e73a1855f3",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Wrexham AFC",
+      "away": "Bolton Wanderers",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "btts",
+      "pick": "yes",
+      "point": null,
+      "label": "GG (both teams to score)",
+      "odds": 1.77,
+      "approxOdds": true,
+      "confidence": 53,
+      "marketProb": 53,
+      "aiProb": 53,
+      "reason": "Bolton scored twice away at Middlesbrough on Tuesday but conceded three, so goals at both ends is a fair call.",
+      "result": "pending"
+     },
+     {
+      "eventId": "5b81cd2df3e19c274d7ffdd0519c5c16",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Southampton",
+      "away": "Cardiff City",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 3.5,
+      "label": "Over 3.5 goals",
+      "odds": 1.76,
+      "approxOdds": false,
+      "confidence": 55,
+      "marketProb": 55,
+      "aiProb": 55,
+      "reason": "Cardiff have scored four in three of their last four and won the December meeting 4-1. Southampton have 28 home goals.",
+      "result": "pending"
+     },
+     {
+      "eventId": "1bc2adecf74f1d68e8e32c5d96fdba5b",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "West Bromwich Albion",
+      "away": "Stoke City",
+      "kickoff": "2027-01-01T15:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.35,
+      "approxOdds": true,
+      "confidence": 71,
+      "marketProb": 71,
+      "aiProb": 71,
+      "reason": "High-flying Stoke won 3-0 at Bristol City on Tuesday, and West Brom are favourites at home, so both carry a goal threat.",
+      "result": "pending"
+     },
+     {
+      "eventId": "034a89f890744ec2a0a8d455e3990c1f",
+      "sportKey": "soccer_efl_champ",
+      "league": "Championship",
+      "home": "Burnley",
+      "away": "Sheffield United",
+      "kickoff": "2027-01-01T17:30:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 2.5,
+      "label": "Over 2.5 goals",
+      "odds": 1.82,
+      "approxOdds": false,
+      "confidence": 52,
+      "marketProb": 51,
+      "aiProb": 53,
+      "reason": "Burnley's 45 goals conceded is a heavy total, and Sheffield United's last game had four goals.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 10.41,
     "winChance": 8,
     "status": "pending"
    }
