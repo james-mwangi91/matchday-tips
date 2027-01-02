@@ -3351,7 +3351,8 @@
       "marketProb": 56,
       "aiProb": 54,
       "reason": "The sides look evenly matched, Derby's last game was 2-2, and 1-1 is a common forecast.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      },
      {
       "eventId": "8cc0bbc69d1a1b718352a3202ab8fee9",
@@ -3370,7 +3371,8 @@
       "marketProb": 55,
       "aiProb": 55,
       "reason": "West Ham are among the league's top scorers and put three past Southampton, and Bristol City's form is poor.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-2"
      },
      {
       "eventId": "5fb2429c81f14e98a729e6f7f5019f53",
@@ -3389,7 +3391,8 @@
       "marketProb": 95,
       "aiProb": 95,
       "reason": "Swansea's recent games have had goals, and they face a Charlton team short of players.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-1"
      },
      {
       "eventId": "0fa2c3a662fc40fbde07bccb020dac70",
@@ -3408,7 +3411,8 @@
       "marketProb": 75,
       "aiProb": 78,
       "reason": "Birmingham have scored two or more in nine of their last 10, which would cover this line on its own.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "464abd87432358deb60b0523b305bb33",
@@ -3427,7 +3431,8 @@
       "marketProb": 68,
       "aiProb": 70,
       "reason": "Norwich won their last game 1-0, Lincoln lost theirs 1-0, and Lincoln have not scored in two, so a 2-0 type of result fits.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-0"
      },
      {
       "eventId": "1bc2adecf74f1d68e8e32c5d96fdba5b",
@@ -3446,7 +3451,8 @@
       "marketProb": 71,
       "aiProb": 72,
       "reason": "West Brom's defence was torn apart on Tuesday and Stoke miss Maksym Talovierov at the back, so two goals looks fair.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-0"
      },
      {
       "eventId": "034a89f890744ec2a0a8d455e3990c1f",
@@ -3465,12 +3471,13 @@
       "marketProb": 70,
       "aiProb": 72,
       "reason": "Burnley have won only three of 24 league games, and Sheffield United beat them 3-0 in December.",
-      "result": "pending"
+      "result": "lost",
+      "score": "4-2"
      }
     ],
     "totalOdds": 10.0,
     "winChance": 8,
-    "status": "pending"
+    "status": "lost"
    }
   ]
  },
@@ -3499,12 +3506,13 @@
       "marketProb": 72,
       "aiProb": 74,
       "reason": "Leeds come in off a 5-0 win with Calvert-Lewin on 11 league goals, and Everton have Grealish back to help them contribute.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-1"
      }
     ],
     "totalOdds": 1.33,
     "winChance": 73,
-    "status": "pending"
+    "status": "won"
    },
    {
     "id": "safe",
@@ -3528,7 +3536,8 @@
       "marketProb": 73,
       "aiProb": 76,
       "reason": "Birmingham's last game finished 3-4 and Portsmouth's finished 4-2, so two goals here is a modest ask.",
-      "result": "pending"
+      "result": "won",
+      "score": "2-1"
      },
      {
       "eventId": "5fb2429c81f14e98a729e6f7f5019f53",
@@ -3547,7 +3556,8 @@
       "marketProb": 80,
       "aiProb": 79,
       "reason": "Charlton concede about 1.9 goals a game away, and Swansea's last match finished 2-2.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-1"
      },
      {
       "eventId": "464abd87432358deb60b0523b305bb33",
@@ -3566,7 +3576,8 @@
       "marketProb": 82,
       "aiProb": 85,
       "reason": "Norwich are unbeaten in 13 games, while Lincoln are 20th and have lost five of their last six away.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-0"
      },
      {
       "eventId": "876fa4d62384387aca6823494816dd84",
@@ -3585,7 +3596,8 @@
       "marketProb": 77,
       "aiProb": 78,
       "reason": "Both defences are hit by injuries, with QPR missing Dunne, Cirkin and Clarke-Salter, and QPR's last game finished 2-2.",
-      "result": "pending"
+      "result": "lost",
+      "score": "0-1"
      },
      {
       "eventId": "13207f9928ae7f8b9c7649a7cd22d9db",
@@ -3604,12 +3616,13 @@
       "marketProb": 72,
       "aiProb": 74,
       "reason": "Leeds come in off a 5-0 win with Calvert-Lewin on 11 league goals, and Everton have Grealish back to help them contribute.",
-      "result": "pending"
+      "result": "won",
+      "score": "3-1"
      }
     ],
     "totalOdds": 3.01,
     "winChance": 28,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "double",
@@ -3633,7 +3646,8 @@
       "marketProb": 57,
       "aiProb": 57,
       "reason": "Both scored in the 1-1 draw on 12 December. Millwall are in scoring form and Wolves have defenders missing, though Adam Armstrong's ban hurts the visitors.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-0"
      },
      {
       "eventId": "8cc0bbc69d1a1b718352a3202ab8fee9",
@@ -3652,12 +3666,13 @@
       "marketProb": 82,
       "aiProb": 83,
       "reason": "West Ham are sixth and won 3-0 at Southampton on Tuesday. Bristol City are 23rd and winless in 11.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-2"
      }
     ],
     "totalOdds": 1.92,
     "winChance": 47,
-    "status": "pending"
+    "status": "lost"
    },
    {
     "id": "multi",
@@ -3681,7 +3696,8 @@
       "marketProb": 69,
       "aiProb": 72,
       "reason": "Derby are unbeaten in seven league games and at home, and they held Sheffield United 2-2 on Tuesday.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-1"
      },
      {
       "eventId": "f965485de2969e890fa437e73a1855f3",
@@ -3700,7 +3716,8 @@
       "marketProb": 53,
       "aiProb": 53,
       "reason": "Bolton scored twice away at Middlesbrough on Tuesday but conceded three, so goals at both ends is a fair call.",
-      "result": "pending"
+      "result": "won",
+      "score": "1-2"
      },
      {
       "eventId": "5b81cd2df3e19c274d7ffdd0519c5c16",
@@ -3719,7 +3736,8 @@
       "marketProb": 55,
       "aiProb": 55,
       "reason": "Cardiff have scored four in three of their last four and won the December meeting 4-1. Southampton have 28 home goals.",
-      "result": "pending"
+      "result": "lost",
+      "score": "2-1"
      },
      {
       "eventId": "1bc2adecf74f1d68e8e32c5d96fdba5b",
@@ -3738,7 +3756,8 @@
       "marketProb": 71,
       "aiProb": 71,
       "reason": "High-flying Stoke won 3-0 at Bristol City on Tuesday, and West Brom are favourites at home, so both carry a goal threat.",
-      "result": "pending"
+      "result": "lost",
+      "score": "1-0"
      },
      {
       "eventId": "034a89f890744ec2a0a8d455e3990c1f",
@@ -3757,10 +3776,341 @@
       "marketProb": 51,
       "aiProb": 53,
       "reason": "Burnley's 45 goals conceded is a heavy total, and Sheffield United's last game had four goals.",
-      "result": "pending"
+      "result": "won",
+      "score": "4-2"
      }
     ],
     "totalOdds": 10.41,
+    "winChance": 8,
+    "status": "lost"
+   }
+  ]
+ },
+ {
+  "date": "2027-01-02",
+  "slips": [
+   {
+    "id": "banker",
+    "title": "Banker of the Day",
+    "subtitle": "1 game · odds about 1.35",
+    "legs": [
+     {
+      "eventId": "cfbcaad691a9bb0dd489b71b3e36af54",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Torino",
+      "away": "Venezia",
+      "kickoff": "2027-01-02T14:00:00Z",
+      "market": "double_chance",
+      "pick": "1X",
+      "point": null,
+      "label": "Torino or draw",
+      "odds": 1.34,
+      "approxOdds": true,
+      "confidence": 73,
+      "marketProb": 71,
+      "aiProb": 74,
+      "reason": "Venezia are 19th with 11 defeats in 16 games and the league's weakest attack. Torino have lost only two of the last 17 league meetings.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.34,
+    "winChance": 73,
+    "status": "pending"
+   },
+   {
+    "id": "safe",
+    "title": "Safe Picks",
+    "subtitle": "3-5 games · total odds 3-5",
+    "legs": [
+     {
+      "eventId": "af77ba575e7ab544baf7f063b89d1d3c",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Cagliari",
+      "away": "Genoa",
+      "kickoff": "2027-01-02T11:30:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.18,
+      "approxOdds": true,
+      "confidence": 84,
+      "marketProb": 83,
+      "aiProb": 84,
+      "reason": "Cagliari have scored 11 goals in 16 games and Genoa 15. Neither attack suggests a match with four goals.",
+      "result": "pending"
+     },
+     {
+      "eventId": "cfbcaad691a9bb0dd489b71b3e36af54",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Torino",
+      "away": "Venezia",
+      "kickoff": "2027-01-02T14:00:00Z",
+      "market": "double_chance",
+      "pick": "1X",
+      "point": null,
+      "label": "Torino or draw",
+      "odds": 1.34,
+      "approxOdds": true,
+      "confidence": 73,
+      "marketProb": 71,
+      "aiProb": 74,
+      "reason": "Venezia are 19th with 11 defeats in 16 games and the league's weakest attack. Torino have lost only two of the last 17 league meetings.",
+      "result": "pending"
+     },
+     {
+      "eventId": "b8a1f873d3951ef7d81eac51e422e5e3",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Arsenal",
+      "away": "Ipswich Town",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "market": "h2h",
+      "pick": "home",
+      "point": null,
+      "label": "Arsenal to win",
+      "odds": 1.15,
+      "approxOdds": false,
+      "confidence": 86,
+      "marketProb": 86,
+      "aiProb": 87,
+      "reason": "Bottom side Ipswich are reported to be 12 league games without a win and goalless in their last four. Arsenal have a nearly full squad at home.",
+      "result": "pending"
+     },
+     {
+      "eventId": "cada5c8a52a62c6c13d3afe23ca1b4c5",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Nottingham Forest",
+      "away": "Fulham",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "market": "double_chance",
+      "pick": "12",
+      "point": null,
+      "label": "Nottingham Forest or Fulham (no draw)",
+      "odds": 1.3,
+      "approxOdds": true,
+      "confidence": 74,
+      "marketProb": 74,
+      "aiProb": 74,
+      "reason": "Fulham have lost four straight, so their games have been producing a winner. Forest at home are well placed to make it five.",
+      "result": "pending"
+     },
+     {
+      "eventId": "21f498137d04d93d35bf418f2a99467a",
+      "sportKey": "soccer_france_ligue_one",
+      "league": "Ligue 1 - France",
+      "home": "AS Monaco",
+      "away": "Nice",
+      "kickoff": "2027-01-02T20:00:00Z",
+      "market": "double_chance",
+      "pick": "1X",
+      "point": null,
+      "label": "AS Monaco or draw",
+      "odds": 1.27,
+      "approxOdds": true,
+      "confidence": 77,
+      "marketProb": 75,
+      "aiProb": 78,
+      "reason": "Monaco are unbeaten at home this season. Nice have travelled badly in the league.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 3.0,
+    "winChance": 30,
+    "status": "pending"
+   },
+   {
+    "id": "double",
+    "title": "2 Odds",
+    "subtitle": "1-2 games · total odds about 2",
+    "legs": [
+     {
+      "eventId": "ff08e916069f446df13d7d0f27d89022",
+      "sportKey": "soccer_spain_la_liga",
+      "league": "La Liga - Spain",
+      "home": "Rayo Vallecano",
+      "away": "Atlético Madrid",
+      "kickoff": "2027-01-02T13:00:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.21,
+      "approxOdds": true,
+      "confidence": 80,
+      "marketProb": 80,
+      "aiProb": 81,
+      "reason": "Atlético have 39 goals in 18 games and Rayo have conceded 32 in 17. Rayo's last home game finished 3-2.",
+      "result": "pending"
+     },
+     {
+      "eventId": "19cd4e77eb4b0ccc0a46af26273d2cc6",
+      "sportKey": "soccer_italy_serie_a",
+      "league": "Serie A - Italy",
+      "home": "Fiorentina",
+      "away": "Lazio",
+      "kickoff": "2027-01-02T14:00:00Z",
+      "market": "btts",
+      "pick": "yes",
+      "point": null,
+      "label": "GG (both teams to score)",
+      "odds": 1.53,
+      "approxOdds": true,
+      "confidence": 62,
+      "marketProb": 62,
+      "aiProb": 62,
+      "reason": "Lazio's strong attack should score against the league's worst defence. With Sutalo and Doekhi out, Fiorentina have a good chance at home too.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 1.85,
+    "winChance": 50,
+    "status": "pending"
+   },
+   {
+    "id": "multi",
+    "title": "Multibet",
+    "subtitle": "5-7 games · total odds 10-20",
+    "legs": [
+     {
+      "eventId": "9548d13ccf09dc87452b569d74684623",
+      "sportKey": "soccer_spl",
+      "league": "Premiership - Scotland",
+      "home": "Dundee FC",
+      "away": "Dundee United",
+      "kickoff": "2027-01-02T12:30:00Z",
+      "market": "btts",
+      "pick": "yes",
+      "point": null,
+      "label": "GG (both teams to score)",
+      "odds": 1.56,
+      "approxOdds": true,
+      "confidence": 60,
+      "marketProb": 61,
+      "aiProb": 60,
+      "reason": "Dundee have scored in four of their last six games. United have Sapsford on six league goals and Westley on five.",
+      "result": "pending"
+     },
+     {
+      "eventId": "ffc65ae8ead9100f9beb4b2f1733b70f",
+      "sportKey": "soccer_epl",
+      "league": "EPL",
+      "home": "Sunderland",
+      "away": "Hull City",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "market": "totals",
+      "pick": "under",
+      "point": 3.5,
+      "label": "Under 3.5 goals",
+      "odds": 1.2,
+      "approxOdds": true,
+      "confidence": 82,
+      "marketProb": 82,
+      "aiProb": 82,
+      "reason": "Brobbey is reported out for Sunderland and McBurnie for Hull, so both lack a main striker. Four goals looks unlikely.",
+      "result": "pending"
+     },
+     {
+      "eventId": "c2478bdbc2c0590f4acf60d1cc4c0f04",
+      "sportKey": "soccer_spain_la_liga",
+      "league": "La Liga - Spain",
+      "home": "Levante",
+      "away": "Valencia",
+      "kickoff": "2027-01-02T15:15:00Z",
+      "market": "double_chance",
+      "pick": "X2",
+      "point": null,
+      "label": "Valencia or draw",
+      "odds": 1.5,
+      "approxOdds": true,
+      "confidence": 65,
+      "marketProb": 64,
+      "aiProb": 66,
+      "reason": "Levante are 18th and on a long winless run in the league. Valencia arrive steadier and have Hugo Duro back from suspension.",
+      "result": "pending"
+     },
+     {
+      "eventId": "c44277ff0597923c6275930c59af3302",
+      "sportKey": "soccer_france_ligue_one",
+      "league": "Ligue 1 - France",
+      "home": "Brest",
+      "away": "Marseille",
+      "kickoff": "2027-01-02T16:00:00Z",
+      "market": "double_chance",
+      "pick": "X2",
+      "point": null,
+      "label": "Marseille or draw",
+      "odds": 1.46,
+      "approxOdds": true,
+      "confidence": 66,
+      "marketProb": 65,
+      "aiProb": 67,
+      "reason": "Marseille come in on league wins over Lyon and Nice. Brest have slipped to ninth and have winger Mboup suspended.",
+      "result": "pending"
+     },
+     {
+      "eventId": "34def6f4750119856258d02831d6c9ea",
+      "sportKey": "soccer_spain_la_liga",
+      "league": "La Liga - Spain",
+      "home": "Real Sociedad",
+      "away": "CA Osasuna",
+      "kickoff": "2027-01-02T17:30:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 2.5,
+      "label": "Over 2.5 goals",
+      "odds": 1.59,
+      "approxOdds": false,
+      "confidence": 61,
+      "marketProb": 60,
+      "aiProb": 62,
+      "reason": "Real Sociedad matches average over three and a half goals. Osasuna conceded eight in their last two and are missing Boyomo in defence.",
+      "result": "pending"
+     },
+     {
+      "eventId": "906346f7b6b9a79b8e1995cdcbfc8120",
+      "sportKey": "soccer_france_ligue_one",
+      "league": "Ligue 1 - France",
+      "home": "Troyes",
+      "away": "Rennes",
+      "kickoff": "2027-01-02T20:00:00Z",
+      "market": "double_chance",
+      "pick": "X2",
+      "point": null,
+      "label": "Rennes or draw",
+      "odds": 1.29,
+      "approxOdds": true,
+      "confidence": 75,
+      "marketProb": 74,
+      "aiProb": 76,
+      "reason": "Rennes have won four in a row in all competitions. Troyes score under a goal a game and have several players doubtful.",
+      "result": "pending"
+     },
+     {
+      "eventId": "d66b00c3bac71ea081458cfe0c9213c8",
+      "sportKey": "soccer_portugal_primeira_liga",
+      "league": "Primeira Liga - Portugal",
+      "home": "Sporting Lisbon",
+      "away": "Santa Clara",
+      "kickoff": "2027-01-02T20:30:00Z",
+      "market": "totals",
+      "pick": "over",
+      "point": 1.5,
+      "label": "Over 1.5 goals",
+      "odds": 1.19,
+      "approxOdds": true,
+      "confidence": 81,
+      "marketProb": 81,
+      "aiProb": 81,
+      "reason": "Sporting have scored in all 14 home games this season. Santa Clara are fourth and won their last match 4-0.",
+      "result": "pending"
+     }
+    ],
+    "totalOdds": 10.01,
     "winChance": 8,
     "status": "pending"
    }
